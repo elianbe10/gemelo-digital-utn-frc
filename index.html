@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Edificio Possetto 3D · UTN FRC</title>
+<meta name="description" content="Visor 3D interactivo del Edificio Possetto de la UTN Facultad Regional Córdoba: encontrá salas, trazá rutas accesibles y recorré cada piso.">
+<style>
+/* Tipografías del Manual de Identidad Visual UTN FRC (2026) */
+@font-face { font-family: 'Barlow'; src: url('assets/fonts/Barlow-Regular.ttf'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'Barlow'; src: url('assets/fonts/Barlow-Medium.ttf'); font-weight: 500; font-display: swap; }
+@font-face { font-family: 'Barlow'; src: url('assets/fonts/Barlow-SemiBold.ttf'); font-weight: 600; font-display: swap; }
+@font-face { font-family: 'Barlow'; src: url('assets/fonts/Barlow-Bold.ttf'); font-weight: 700; font-display: swap; }
+@font-face { font-family: 'Noto Sans'; src: url('assets/fonts/NotoSans-Bold.ttf'); font-weight: 700; font-display: swap; }
+@font-face { font-family: 'Crimson Pro'; src: url('assets/fonts/CrimsonPro-Medium.ttf'); font-weight: 500; font-display: swap; }
+@font-face { font-family: 'JetBrains Mono'; src: url('assets/fonts/JetBrainsMono-Medium.ttf'); font-weight: 500; font-display: swap; }
+
+:root {
+  /* Paleta cromática del manual */
+  --azul: #1538B8;
+  --azul-oscuro: #0B2986;
+  --azul-claro: #D9E5F4;
+  --celeste: #40C5F2;
+  --celeste-oscuro: #0A3F60;
+  --celeste-claro: #E2F6F9;
+  --negro: #191919;
+  --gris: #E5E5E5;
+  --gris-claro: #FAFAFA;
+  --verde: #6FA958;
+  --magenta: #D830A0;
+  --naranja: #FF8E2C;
+  --gradiente: linear-gradient(100deg, #1538B8 0%, #2A78D6 55%, #40C5F2 100%);
+  --radio: 14px;
+  --ancho: 1120px;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0; background: var(--gris-claro); color: var(--negro);
+  font-family: 'Barlow', system-ui, sans-serif; font-size: 18px; line-height: 1.5;
+}
+a { color: inherit; }
+.wrap { width: min(var(--ancho), 100% - 32px); margin-inline: auto; }
+h1, h2, h3 { font-family: 'Noto Sans', 'Barlow', sans-serif; font-weight: 700; line-height: 1.12; margin: 0; letter-spacing: -0.01em; }
+.mono { font-family: 'JetBrains Mono', ui-monospace, monospace; font-weight: 500; }
+:focus-visible { outline: 3px solid var(--celeste); outline-offset: 3px; border-radius: 6px; }
+
+/* ---------- Cabecera + portada ---------- */
+.hero { background: var(--gradiente); color: #fff; position: relative; overflow: hidden; }
+.hero::after { /* trama sutil de módulos, guiño a la retícula del isologotipo */
+  content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .09;
+  background-image: linear-gradient(#fff 1px, transparent 1px), linear-gradient(90deg, #fff 1px, transparent 1px);
+  background-size: 56px 56px; mask-image: linear-gradient(120deg, transparent 30%, #000 100%);
+}
+.topbar { display: flex; align-items: center; justify-content: space-between; padding: 22px 0; position: relative; z-index: 1; }
+.topbar img { height: 46px; width: auto; display: block; }
+.topbar nav { display: flex; gap: 26px; font-weight: 600; font-size: 16px; }
+.topbar nav a { text-decoration: none; opacity: .92; }
+.topbar nav a:hover { opacity: 1; text-decoration: underline; text-underline-offset: 5px; }
+.hero-body { padding: 54px 0 92px; max-width: 760px; position: relative; z-index: 1; }
+.kicker { display: inline-block; font-weight: 600; font-size: 15px; letter-spacing: .08em; text-transform: uppercase;
+  background: rgba(255,255,255,.16); padding: 5px 12px; border-radius: 999px; margin-bottom: 18px; }
+.hero h1 { font-size: clamp(36px, 6vw, 62px); margin-bottom: 16px; }
+.hero p.lead { font-size: clamp(18px, 2.2vw, 22px); margin: 0 0 30px; max-width: 600px; opacity: .96; }
+
+.buscar { display: flex; gap: 8px; background: #fff; padding: 7px; border-radius: 16px; box-shadow: 0 14px 40px rgba(11,41,134,.35); max-width: 640px; }
+.buscar input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font: inherit; font-size: 19px; padding: 11px 14px; color: var(--negro); }
+.buscar input::placeholder { color: #6b7280; }
+.buscar button { border: 0; cursor: pointer; font: inherit; font-weight: 700; font-size: 17px; padding: 0 24px; border-radius: 11px;
+  background: var(--azul); color: #fff; transition: background .15s, transform .15s; }
+.buscar button:hover { background: var(--azul-oscuro); }
+.buscar button:active { transform: scale(.97); }
+.atajos { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; align-items: center; font-size: 15px; }
+.atajos span { opacity: .85; margin-right: 2px; }
+.atajos a { text-decoration: none; padding: 5px 13px; border-radius: 999px; background: rgba(255,255,255,.16);
+  border: 1px solid rgba(255,255,255,.35); font-weight: 600; transition: background .15s; }
+.atajos a:hover { background: rgba(255,255,255,.3); }
+
+/* ---------- Vista en vivo ---------- */
+.vista { margin-top: -56px; position: relative; z-index: 2; }
+.marco { position: relative; background: var(--negro); border-radius: 20px; overflow: hidden; aspect-ratio: 16 / 8.2;
+  box-shadow: 0 24px 60px rgba(11,41,134,.28); border: 1px solid var(--azul-claro); }
+.marco iframe { width: 100%; height: 100%; border: 0; pointer-events: none; background: #11141c; }
+.marco .cubre { position: absolute; inset: 0; display: flex; align-items: flex-end; justify-content: space-between; gap: 12px;
+  padding: 22px; text-decoration: none; color: #fff; background: linear-gradient(0deg, rgba(11,41,134,.78), transparent 45%); }
+.marco .cubre b { font-family: 'Noto Sans', sans-serif; font-size: clamp(18px, 2.4vw, 26px); }
+.marco .cubre .btn { background: #fff; color: var(--azul); font-weight: 700; padding: 11px 22px; border-radius: 11px; white-space: nowrap; }
+.marco .cubre:hover .btn { background: var(--celeste); color: var(--celeste-oscuro); }
+
+/* ---------- Secciones ---------- */
+section { padding: 84px 0 0; }
+section h2 { font-size: clamp(28px, 4vw, 40px); margin-bottom: 10px; color: var(--azul-oscuro); }
+.sub { color: #4b5563; max-width: 640px; margin: 0 0 36px; }
+.regla { display: block; width: 64px; height: 4px; background: var(--azul); border-radius: 2px; margin-bottom: 18px; }
+
+.tarjetas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+.tarjeta { background: #fff; border: 1px solid var(--gris); border-radius: var(--radio); padding: 28px 26px 30px;
+  transition: transform .18s, box-shadow .18s, border-color .18s; }
+.tarjeta:hover { transform: translateY(-4px); box-shadow: 0 14px 34px rgba(21,56,184,.12); border-color: var(--azul-claro); }
+.icono { width: 52px; height: 52px; border-radius: 14px; display: grid; place-items: center; margin-bottom: 18px; }
+.icono svg { width: 28px; height: 28px; }
+.i-azul { background: var(--azul-claro); color: var(--azul); }
+.i-celeste { background: var(--celeste-claro); color: var(--celeste-oscuro); }
+.i-naranja { background: #FFEBD6; color: #8A4300; }
+.tarjeta h3 { font-size: 22px; margin-bottom: 8px; }
+.tarjeta p { margin: 0; color: #4b5563; font-size: 17px; }
+
+.pasos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; counter-reset: paso; }
+.paso { background: var(--celeste-claro); border-radius: var(--radio); padding: 26px; position: relative; }
+.paso::before { counter-increment: paso; content: "0" counter(paso); font-family: 'JetBrains Mono', monospace; font-weight: 500;
+  font-size: 15px; color: var(--celeste-oscuro); background: #fff; padding: 3px 10px; border-radius: 8px; }
+.paso h3 { font-size: 20px; margin: 14px 0 6px; color: var(--celeste-oscuro); }
+.paso p { margin: 0; font-size: 17px; color: #1f3b4d; }
+
+.cita { margin-top: 84px; padding: 46px 0; background: var(--azul-claro); }
+.cita blockquote { margin: 0; font-family: 'Crimson Pro', Georgia, serif; font-size: clamp(24px, 3.4vw, 36px); font-weight: 500; line-height: 1.25;
+  color: var(--azul-oscuro); max-width: 860px; }
+.cita cite { display: block; margin-top: 14px; font-family: 'Barlow', sans-serif; font-style: normal; font-weight: 600; font-size: 16px; color: var(--azul); }
+
+footer { background: var(--azul-oscuro); color: #fff; padding: 40px 0; }
+footer .fila { display: flex; justify-content: space-between; align-items: center; gap: 24px; flex-wrap: wrap; }
+footer img { height: 44px; width: auto; display: block; }
+footer p { margin: 0; font-size: 15px; opacity: .85; }
+footer a { color: var(--celeste); }
+
+@media (max-width: 860px) {
+  .tarjetas, .pasos { grid-template-columns: 1fr; }
+  .topbar nav { display: none; }
+  .marco { aspect-ratio: 4 / 3.6; }
+  .hero-body { padding-bottom: 80px; }
+  .buscar button { padding: 0 16px; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } html { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="topbar">
+      <img src="assets/logos/logo-utn-frc-v-Extendida-Facultad-Blanco.svg" alt="UTN Facultad Regional Córdoba">
+      <nav aria-label="Principal">
+        <a href="#modulos-ecosistema">Módulos y Template Base</a>
+        <a href="#que-podes-hacer">Qué podés hacer</a>
+        <a href="visor.html">Core Base 3D</a>
+      </nav>
+    </div>
+    <div class="hero-body">
+      <span class="kicker">Edificio Possetto · Arquitectura Template Base + Módulos</span>
+      <h1>Gemelo Digital 3D · UTN FRC</h1>
+      <p class="lead">Un motor espacial único (Template Base) sobre el que corren módulos independientes según cada área de la Facultad.</p>
+      <form class="buscar" action="modulos/alumnos/index.html" method="get" role="search">
+        <input type="search" name="buscar" aria-label="Buscar una sala" placeholder="Buscá un aula o laboratorio (ej. 913, baños, ascensor)" autocomplete="off">
+        <button type="submit">Buscar en Portal Alumnos</button>
+      </form>
+      <div class="atajos">
+        <span>Accesos rápidos:</span>
+        <a href="visor.html" class="mono">🧠 Template Base (Core)</a>
+        <a href="modulos/alumnos/index.html">🎓 Módulo Alumnos</a>
+        <a href="modulos/astid/index.html">🛠️ Módulo ASTID</a>
+        <a href="modulos/planeamiento/index.html">📐 Módulo Planeamiento</a>
+        <a href="modulos/estacionamiento/index.html">🚗 Módulo Estacionamiento</a>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="wrap vista">
+    <div class="marco">
+      <iframe src="visor.html?embed=1" title="Vista en vivo del visor 3D" loading="lazy" tabindex="-1" aria-hidden="true"></iframe>
+      <a class="cubre" href="visor.html" aria-label="Abrir el Template Base 3D">
+        <b>Template Base · Core 3D del Edificio Possetto</b>
+        <span class="btn">Abrir Core Base 3D →</span>
+      </a>
+    </div>
+  </div>
+
+  <section id="modulos-ecosistema">
+    <div class="wrap">
+      <span class="regla"></span>
+      <h2>Arquitectura Modular: Elegí qué entorno iniciar</h2>
+      <p class="sub">Cada módulo carga el mismo motor espacial 3D de base (con arquitectura, mobiliario y cantidad de PCs), pero inyecta únicamente las herramientas y datos propios de su área.</p>
+      <div class="tarjetas" style="grid-template-columns: repeat(2, 1fr); gap: 22px;">
+        <article class="tarjeta" style="border-left: 5px solid var(--azul); display: flex; flex-direction: column; justify-content: space-between;">
+          <div>
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+              <span class="mono" style="background:var(--azul-claro);color:var(--azul-oscuro);padding:4px 10px;border-radius:8px;font-size:13px;font-weight:700;">NÚCLEO COMPARTIDO</span>
+              <span class="mono" style="font-size:13px;color:#64748b;">visor.html</span>
+            </div>
+            <h3>🧠 Template Base · Core 3D</h3>
+            <p style="margin-bottom: 18px;">Geometría 3D pura del Edificio Possetto, entorno del campus, mobiliario de aulas, cantidad de PCs físicas instaladas, buscador general y grafo de navegación A* sin capas administrativas.</p>
+          </div>
+          <a href="visor.html" style="display:inline-block;text-align:center;background:var(--azul);color:#fff;text-decoration:none;font-weight:700;padding:11px 18px;border-radius:10px;">Iniciar Template Base (Core) →</a>
+        </article>
+
+        <article class="tarjeta" style="border-left: 5px solid #0284c7; display: flex; flex-direction: column; justify-content: space-between;">
+          <div>
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+              <span class="mono" style="background:#e0f2fe;color:#0369a1;padding:4px 10px;border-radius:8px;font-size:13px;font-weight:700;">GESTIÓN EXTERNA</span>
+              <span class="mono" style="font-size:13px;color:#64748b;">/modulos/alumnos/</span>
+            </div>
+            <h3>🎓 Portal Alumnos · Wayfinding y QR</h3>
+            <p style="margin-bottom: 18px;">Interfaz simplificada para estudiantes e ingresantes: búsqueda rápida de aulas y laboratorios, trazado de rutas en 1 clic desde la entrada (escalera o ascensor) y soporte para tótems QR.</p>
+          </div>
+          <a href="modulos/alumnos/index.html" style="display:inline-block;text-align:center;background:#0284c7;color:#fff;text-decoration:none;font-weight:700;padding:11px 18px;border-radius:10px;">Abrir Módulo Alumnos →</a>
+        </article>
+
+        <article class="tarjeta" style="border-left: 5px solid #b45309; display: flex; flex-direction: column; justify-content: space-between;">
+          <div>
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+              <span class="mono" style="background:#fef3c7;color:#92400e;padding:4px 10px;border-radius:8px;font-size:13px;font-weight:700;">GESTIÓN INTERNA · IT</span>
+              <span class="mono" style="font-size:13px;color:#64748b;">/modulos/astid/</span>
+            </div>
+            <h3>🛠️ Soporte Técnico y Redes · ASTID</h3>
+            <p style="margin-bottom: 18px;">Conecta <code>inventario_astid.json</code>: monitoreo de tickets GLPI con marcadores 3D de alerta sobre las salas afectadas, switches de distribución, VLANs, bocas RJ45, APs Aruba, Racks y UPS.</p>
+          </div>
+          <a href="modulos/astid/index.html" style="display:inline-block;text-align:center;background:#b45309;color:#fff;text-decoration:none;font-weight:700;padding:11px 18px;border-radius:10px;">Abrir Módulo ASTID →</a>
+        </article>
+
+        <article class="tarjeta" style="border-left: 5px solid #047857; display: flex; flex-direction: column; justify-content: space-between;">
+          <div>
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+              <span class="mono" style="background:#d1fae5;color:#065f46;padding:4px 10px;border-radius:8px;font-size:13px;font-weight:700;">GESTIÓN INTERNA · OBRAS</span>
+              <span class="mono" style="font-size:13px;color:#64748b;">/modulos/planeamiento/</span>
+            </div>
+            <h3>📐 Planeamiento Físico y Obras</h3>
+            <p style="margin-bottom: 18px;">Conecta <code>relevamiento_obras.json</code> (Equipo Arq. Sebastián Ortiz): cómputo métrico de superficies (m²), perímetros (ml), superficie de muros para pintura, solados y cortes de losa.</p>
+          </div>
+          <a href="modulos/planeamiento/index.html" style="display:inline-block;text-align:center;background:#047857;color:#fff;text-decoration:none;font-weight:700;padding:11px 18px;border-radius:10px;">Abrir Módulo Planeamiento →</a>
+        </article>
+
+        <article class="tarjeta" style="border-left: 5px solid #4338ca; display: flex; flex-direction: column; justify-content: space-between; grid-column: 1 / -1;">
+          <div>
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+              <span class="mono" style="background:#e0e7ff;color:#312e81;padding:4px 10px;border-radius:8px;font-size:13px;font-weight:700;">MOVILIDAD Y SIMULACIÓN VIAL</span>
+              <span class="mono" style="font-size:13px;color:#64748b;">/modulos/estacionamiento/</span>
+            </div>
+            <h3>🚗 Movilidad y Estacionamiento Inteligente (ALPR + Solutia)</h3>
+            <p style="margin-bottom: 18px;">Conecta <code>datos_estacionamiento.json</code> sobre la planimetría oficial del Campus (730 plazas CAD demarcadas, 2 Garitas en Av. Cruz Roja y Maestro Marcelo López, 4 carriles reversibles en Modos 2-2 / 3-1 / 1-3, 8 cámaras ALPR convergentes sobre loops inductivos, tótems ESC/POS QR y validación Zero-Click con Solutia).</p>
+          </div>
+          <a href="modulos/estacionamiento/index.html" style="display:inline-block;text-align:center;background:#4338ca;color:#fff;text-decoration:none;font-weight:700;padding:11px 18px;border-radius:10px;">Abrir Simulador de Estacionamiento →</a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="que-podes-hacer">
+    <div class="wrap">
+      <span class="regla"></span>
+      <h2>Qué podés hacer</h2>
+      <p class="sub">Pensado para estudiantes, docentes y personal: encontrar un lugar rápido y llegar sin dar vueltas.</p>
+      <div class="tarjetas">
+        <article class="tarjeta">
+          <div class="icono i-azul" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></div>
+          <h3>Encontrá una sala</h3>
+          <p>Buscá por nombre, por número de sala o por tipo. Las salas que coinciden se marcan en el modelo, en todos los pisos.</p>
+        </article>
+        <article class="tarjeta">
+          <div class="icono i-celeste" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="5" r="2.5"/><path d="M8.5 19H15a3.5 3.5 0 0 0 0-7H9a3.5 3.5 0 0 1 0-7h6.5"/></svg></div>
+          <h3>Trazá tu ruta</h3>
+          <p>Elegí desde dónde salís y a dónde vas. Podés pedir el recorrido por escalera o por ascensor accesible, y recorrerlo en 3D.</p>
+        </article>
+        <article class="tarjeta">
+          <div class="icono i-naranja" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2.5 20h19L12 3Z"/><path d="M12 10v4.5M12 17.5v.01"/></svg></div>
+          <h3>Mirá el estado de cada espacio</h3>
+          <p>Cada sala puede mostrar sus incidencias de soporte técnico. Por ahora son datos de ejemplo, hasta conectar el sistema real.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="como-se-usa">
+    <div class="wrap">
+      <span class="regla"></span>
+      <h2>Cómo se usa</h2>
+      <p class="sub">Tres pasos y ya estás adentro.</p>
+      <div class="pasos">
+        <div class="paso"><h3>Buscá o elegí un piso</h3><p>Usá el buscador, o los botones de piso para ver un nivel a la vez: subsuelo, planta baja, pisos 1° a 3° y azotea.</p></div>
+        <div class="paso"><h3>Tocá una sala</h3><p>Con un clic ves su ficha: tipo, superficie y estado. Con doble clic la cámara vuela hasta ahí.</p></div>
+        <div class="paso"><h3>Trazá y recorré la ruta</h3><p>Elegí origen y destino, escalera o ascensor, y mirá el camino dibujado sobre el edificio o recorrelo en primera persona.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="cita">
+    <div class="wrap">
+      <blockquote>Promover el conocimiento teórico y práctico e inspirar la innovación por y para las personas.</blockquote>
+      <cite>Manifiesto de marca · UTN Facultad Regional Córdoba</cite>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap fila">
+    <img src="assets/logos/logo-utn-frc-v-Extendida-Facultad-Blanco.svg" alt="UTN Facultad Regional Córdoba">
+    <p>Proyecto del área de Servicios Tecnológicos, Innovación y Diseño (Servicios TID).<br>
+       Contacto: <a href="mailto:serviciostid@frc.utn.edu.ar">serviciostid@frc.utn.edu.ar</a></p>
+  </div>
+</footer>
+
+</body>
+</html>

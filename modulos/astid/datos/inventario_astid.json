@@ -1,0 +1,714 @@
+{
+  "metadata": {
+    "modulo": "ASTID - Soporte y Redes",
+    "edificio": "Edificio Ing. Possetto",
+    "version": "1.0.0",
+    "descripcion": "Infraestructura de telecomunicaciones, conectividad de red y tickets GLPI"
+  },
+  "tickets_glpi_global": {
+    "Lab. Informática 913": {
+      "estado": "Atención",
+      "badge": "badge-warning",
+      "ticket_id": "GLPI #201",
+      "detalle": "Ticket GLPI #201 (simulado): proyector sin señal HDMI"
+    },
+    "Lab. Informática 910": {
+      "estado": "Falla crítica",
+      "badge": "badge-danger",
+      "ticket_id": "GLPI #204",
+      "detalle": "Ticket GLPI #204 (simulado): caída del switch de red secundario"
+    },
+    "Lab. Informática 933": {
+      "estado": "Atención",
+      "badge": "badge-warning",
+      "ticket_id": "GLPI #301",
+      "detalle": "Ticket GLPI #301 (simulado): aire acondicionado ruidoso"
+    },
+    "Área ASTID": {
+      "estado": "Atención",
+      "badge": "badge-warning",
+      "ticket_id": "GLPI #102",
+      "detalle": "Ticket GLPI #102 (simulado): WiFi saturado"
+    }
+  },
+  "salas": {
+    "s_fisica_1": {
+      "nombre": "Laboratorio de Física 1 (S-01)",
+      "piso": "subsuelo",
+      "conectividad": null,
+      "glpi": {
+        "estado": "Normal",
+        "badge": "badge-normal",
+        "ticket_id": null,
+        "detalle": "Sin incidencias"
+      }
+    },
+    "s_local_tec": {
+      "nombre": "Local Técnico Subsuelo",
+      "piso": "subsuelo",
+      "conectividad": null,
+      "glpi": {
+        "estado": "Normal",
+        "badge": "badge-normal",
+        "ticket_id": null,
+        "detalle": "Normal"
+      }
+    },
+    "s_fisica_2": {
+      "nombre": "Laboratorio de Física 2 (S-02)",
+      "piso": "subsuelo",
+      "conectividad": null,
+      "glpi": {
+        "estado": "Normal",
+        "badge": "badge-normal",
+        "ticket_id": null,
+        "detalle": "Normal"
+      }
+    },
+    "s_hall": {
+      "nombre": "Hall Subsuelo",
+      "piso": "subsuelo",
+      "conectividad": null,
+      "glpi": {
+        "estado": "Normal",
+        "badge": "badge-normal",
+        "ticket_id": null,
+        "detalle": "Circulación abierta"
+      }
+    },
+    "s_fisica_3": {
+      "nombre": "Laboratorio de Física 3 (S-03)",
+      "piso": "subsuelo",
+      "conectividad": null,
+      "glpi": {
+        "estado": "Normal",
+        "badge": "badge-normal",
+        "ticket_id": null,
+        "detalle": "Normal"
+      }
+    },
+    "s_escalera": {
+      "nombre": "Escalera Subsuelo",
+      "piso": "subsuelo",
+      "conectividad": null,
+      "glpi": {
+        "estado": "Normal",
+        "badge": "badge-normal",
+        "ticket_id": null,
+        "detalle": "Conexión a Planta Baja"
+      }
+    },
+    "s_ascensor": {
+      "nombre": "Ascensor Subsuelo",
+      "piso": "subsuelo",
+      "conectividad": null,
+      "glpi": {
+        "estado": "Normal",
+        "badge": "badge-normal",
+        "ticket_id": null,
+        "detalle": "Parada nivel -3.50 m"
+      }
+    },
+    "s_taller": {
+      "nombre": "Taller de Física (S-04)",
+      "piso": "subsuelo",
+      "conectividad": null,
+      "glpi": {
+        "estado": "Normal",
+        "badge": "badge-normal",
+        "ticket_id": null,
+        "detalle": "Normal"
+      }
+    },
+    "s_deposito": {
+      "nombre": "Depósito Subsuelo",
+      "piso": "subsuelo",
+      "conectividad": null,
+      "glpi": {
+        "estado": "Normal",
+        "badge": "badge-normal",
+        "ticket_id": null,
+        "detalle": "Normal"
+      }
+    },
+    "pb_fisica_norte": {
+      "nombre": "Departamento de Física - Norte (28.65 m²)",
+      "piso": "pb",
+      "conectividad": null,
+      "glpi": {
+        "estado": "Normal",
+        "badge": "badge-normal",
+        "ticket_id": null,
+        "detalle": "Normal"
+      }
+    },
+    "pb_san_1": {
+      "nombre": "Sanitario PB (7.05 m²)",
+      "piso": "pb",
+      "conectividad": null,
+      "glpi": {
+        "estado": "Normal",
+        "badge": "badge-normal",
+        "ticket_id": null,
+        "detalle": "Normal"
+      }
+    },
+    "pb_san_2": {
+      "nombre": "Sanitario PB (8.05 m²)",
+      "piso": "pb",
+      "conectividad": null,
+      "glpi": {
+        "estado": "Normal",
+        "badge": "badge-normal",
+        "ticket_id": null,
+        "detalle": "Normal"
+      }
+    },
+    "pb_hall": {
+      "nombre": "Hall de Ingreso (226.70 m²)",
+      "piso": "pb",
+      "conectividad": null,
+      "glpi": {
+        "estado": "Normal",
+        "badge": "badge-normal",
+        "ticket_id": null,
+        "detalle": "Ingreso institucional principal"
+      }
+    },
+    "pb_astid": {
+      "nombre": "Área ASTID (Servicios TID)",
+      "piso": "pb",
+      "conectividad": {
+        "red": "Centro de cableado principal ASTID",
+        "wifi": "AP ASTID-TID"
+      },
+      "glpi": {
+        "estado": "Atención",
+        "badge": "badge-warning",
+        "ticket_id": "GLPI #102",
+        "detalle": "Ticket GLPI #102 (simulado): WiFi saturado"
+      }
+    },
+    "pb_entrada": {
+      "nombre": "Entrada ASTID / RRII",
+      "piso": "pb",
+      "conectividad": null,
+      "glpi": {
+        "estado": "Normal",
+        "badge": "badge-normal",
+        "ticket_id": null,
+        "detalle": "Puerta doble vidriada al Hall"
+      }
+    },
+    "pb_rrii": {
+      "nombre": "Relaciones Internacionales (RRII)",
+      "piso": "pb",
+      "conectividad": null,
+      "glpi": {
+        "estado": "Normal",
+        "badge": "badge-normal",
+        "ticket_id": null,
+        "detalle": "Normal"
+      }
+    },
+    "pb_fisica_sur": {
+      "nombre": "Dirección Área Física [900] (57.10 m²)",
+      "piso": "pb",
+      "conectividad": null,
+      "glpi": {
+        "estado": "Normal",
+        "badge": "badge-normal",
+        "ticket_id": null,
+        "detalle": "Normal"
+      }
+    },
+    "pb_ascensor": {
+      "nombre": "Ascensor PB",
+      "piso": "pb",
+      "conectividad": null,
+      "glpi": {
+        "estado": "Normal",
+        "badge": "badge-normal",
+        "ticket_id": null,
+        "detalle": "Parada nivel 0.00 m"
+      }
+    },
+    "pb_escalera": {
+      "nombre": "Escalera principal PB",
+      "piso": "pb",
+      "conectividad": null,
+      "glpi": {
+        "estado": "Normal",
+        "badge": "badge-normal",
+        "ticket_id": null,
+        "detalle": "Arranque hacia 1° Piso"
+      }
+    },
+    "pb_san_disc": {
+      "nombre": "Sanitario Accesible PB (4.20 m²)",
+      "piso": "pb",
+      "conectividad": null,
+      "glpi": {
+        "estado": "Normal",
+        "badge": "badge-normal",
+        "ticket_id": null,
+        "detalle": "Normal"
+      }
+    },
+    "pb_esc_emerg": {
+      "nombre": "Escalera de Emergencia (11.35 m²)",
+      "piso": "pb",
+      "conectividad": null,
+      "glpi": {
+        "estado": "Normal",
+        "badge": "badge-normal",
+        "ticket_id": null,
+        "detalle": "Salida libre a patio inglés y exterior"
+      }
+    },
+    "913": {
+      "nombre": "Lab. Informática 913 (Aula 913)",
+      "piso": "1p",
+      "conectividad": {
+        "switch": "Switch Administrable 24p Gigabit PoE (VLAN Alumnos)",
+        "bocas_red": 24,
+        "wifi": "AP Aruba IAP-315 (Red institucional / EDUROAM)"
+      },
+      "glpi": {
+        "estado": "Atención",
+        "badge": "badge-warning",
+        "ticket_id": "GLPI #201",
+        "detalle": "Ticket GLPI #201 (simulado): proyector sin señal HDMI"
+      }
+    },
+    "912": {
+      "nombre": "Lab. Informática 912 (Aula 912)",
+      "piso": "1p",
+      "conectividad": {
+        "switch": "Switch Administrable 24p Gigabit PoE (VLAN Alumnos)",
+        "bocas_red": 24,
+        "wifi": "AP Aruba IAP-315"
+      },
+      "glpi": {
+        "estado": "Normal",
+        "badge": "badge-normal",
+        "ticket_id": null,
+        "detalle": "Operativo al 100% · Sin incidencias activas"
+      }
+    },
+    "914": {
+      "nombre": "Lab. Informática 914 (Aula 914)",
+      "piso": "1p",
+      "conectividad": {
+        "switch": "Switch Administrable 32p Gigabit PoE",
+        "bocas_red": 32,
+        "wifi": "AP Aruba IAP-315"
+      },
+      "glpi": {
+        "estado": "Normal",
+        "badge": "badge-normal",
+        "ticket_id": null,
+        "detalle": "Operativo al 100% · 28 PCs operativas"
+      }
+    },
+    "910": {
+      "nombre": "Lab. Informática 910 (Aula 910)",
+      "piso": "1p",
+      "conectividad": {
+        "switch": "Switch de borde Cisco Catalyst 48p + Switch secundario 16p Gigabit",
+        "bocas_red": 64,
+        "wifi": "2 AP Aruba IAP-315 balanceados"
+      },
+      "glpi": {
+        "estado": "Falla crítica",
+        "badge": "badge-danger",
+        "ticket_id": "GLPI #204",
+        "detalle": "Ticket GLPI #204 (simulado): caída del switch de red secundario"
+      }
+    },
+    "911": {
+      "nombre": "Gabinete de Consulta 911",
+      "piso": "1p",
+      "conectividad": {
+        "switch": "Enlace directo al switch del piso",
+        "bocas_red": 4,
+        "wifi": "Cobertura AP Pasillo"
+      },
+      "glpi": {
+        "estado": "Normal",
+        "badge": "badge-normal",
+        "ticket_id": null,
+        "detalle": "Sin incidencias"
+      }
+    },
+    "915": {
+      "nombre": "Gabinete de Consulta 915",
+      "piso": "1p",
+      "conectividad": {
+        "switch": "Enlace directo al switch del piso",
+        "bocas_red": 4,
+        "wifi": "Cobertura AP Pasillo"
+      },
+      "glpi": {
+        "estado": "Normal",
+        "badge": "badge-normal",
+        "ticket_id": null,
+        "detalle": "Sin incidencias"
+      }
+    },
+    "tec1": {
+      "nombre": "Cuarto Técnico 1° Piso",
+      "piso": "1p",
+      "conectividad": {
+        "racks": "Rack de piso 42U con pacheras Cat6 y switches de distribución",
+        "ups": "UPS APC Smart-UPS 3000VA Online"
+      },
+      "glpi": {
+        "estado": "Normal",
+        "badge": "badge-normal",
+        "ticket_id": null,
+        "detalle": "Operatividad y temperaturas normales"
+      }
+    },
+    "san_h_1": {
+      "nombre": "Sanitario Hombres 1° Piso",
+      "piso": "1p",
+      "conectividad": null,
+      "glpi": {
+        "estado": "Normal",
+        "badge": "badge-normal",
+        "ticket_id": null,
+        "detalle": "Servicios en funcionamiento"
+      }
+    },
+    "hall_1": {
+      "nombre": "Hall 1° Piso",
+      "piso": "1p",
+      "conectividad": null,
+      "glpi": {
+        "estado": "Normal",
+        "badge": "badge-normal",
+        "ticket_id": null,
+        "detalle": "Zona de circulación libre"
+      }
+    },
+    "asc_1": {
+      "nombre": "Ascensor 1° Piso",
+      "piso": "1p",
+      "conectividad": null,
+      "glpi": {
+        "estado": "Normal",
+        "badge": "badge-normal",
+        "ticket_id": null,
+        "detalle": "En servicio con botonera interactiva"
+      }
+    },
+    "esc_1": {
+      "nombre": "Escalera principal 1° Piso",
+      "piso": "1p",
+      "conectividad": null,
+      "glpi": {
+        "estado": "Normal",
+        "badge": "badge-normal",
+        "ticket_id": null,
+        "detalle": "Descansos completos y baranda de seguridad"
+      }
+    },
+    "923": {
+      "nombre": "Lab. Informática 923 (Aula 923)",
+      "piso": "2p",
+      "conectividad": {
+        "switch": "Switch Administrable 24p Gigabit PoE (VLAN Alumnos)",
+        "bocas_red": 24,
+        "wifi": "AP Aruba IAP-315 (Red institucional / EDUROAM)"
+      },
+      "glpi": {
+        "estado": "Normal",
+        "badge": "badge-normal",
+        "ticket_id": null,
+        "detalle": "Sin incidencias reportadas"
+      }
+    },
+    "922": {
+      "nombre": "Lab. Informática 922 (Aula 922)",
+      "piso": "2p",
+      "conectividad": {
+        "switch": "Switch Administrable 24p Gigabit PoE (VLAN Alumnos)",
+        "bocas_red": 24,
+        "wifi": "AP Aruba IAP-315"
+      },
+      "glpi": {
+        "estado": "Normal",
+        "badge": "badge-normal",
+        "ticket_id": null,
+        "detalle": "Operativo al 100% · Sin incidencias activas"
+      }
+    },
+    "924": {
+      "nombre": "Lab. Informática 924 (Aula 924)",
+      "piso": "2p",
+      "conectividad": {
+        "switch": "Switch Administrable 32p Gigabit PoE",
+        "bocas_red": 32,
+        "wifi": "AP Aruba IAP-315"
+      },
+      "glpi": {
+        "estado": "Normal",
+        "badge": "badge-normal",
+        "ticket_id": null,
+        "detalle": "Operativo al 100% · 28 PCs operativas"
+      }
+    },
+    "920": {
+      "nombre": "Lab. Informática 920 (Aula 920)",
+      "piso": "2p",
+      "conectividad": {
+        "switch": "Switch de borde Cisco Catalyst 48p + Switch secundario 16p Gigabit",
+        "bocas_red": 64,
+        "wifi": "2 AP Aruba IAP-315 balanceados"
+      },
+      "glpi": {
+        "estado": "Normal",
+        "badge": "badge-normal",
+        "ticket_id": null,
+        "detalle": "Laboratorio mayor operativo con 56 puestos activos"
+      }
+    },
+    "921": {
+      "nombre": "Gabinete de Consulta 921",
+      "piso": "2p",
+      "conectividad": {
+        "switch": "Enlace directo al switch del piso",
+        "bocas_red": 4,
+        "wifi": "Cobertura AP Pasillo"
+      },
+      "glpi": {
+        "estado": "Normal",
+        "badge": "badge-normal",
+        "ticket_id": null,
+        "detalle": "Sin incidencias"
+      }
+    },
+    "925": {
+      "nombre": "Gabinete de Consulta 925",
+      "piso": "2p",
+      "conectividad": {
+        "switch": "Enlace directo al switch del piso",
+        "bocas_red": 4,
+        "wifi": "Cobertura AP Pasillo"
+      },
+      "glpi": {
+        "estado": "Normal",
+        "badge": "badge-normal",
+        "ticket_id": null,
+        "detalle": "Sin incidencias"
+      }
+    },
+    "tec2": {
+      "nombre": "Cuarto Técnico 2° Piso",
+      "piso": "2p",
+      "conectividad": {
+        "racks": "Rack de piso 42U con pacheras Cat6 y switches de distribución",
+        "ups": "UPS APC Smart-UPS 3000VA Online"
+      },
+      "glpi": {
+        "estado": "Normal",
+        "badge": "badge-normal",
+        "ticket_id": null,
+        "detalle": "Operatividad y temperaturas normales"
+      }
+    },
+    "san_h_2": {
+      "nombre": "Sanitario Hombres 2° Piso",
+      "piso": "2p",
+      "conectividad": null,
+      "glpi": {
+        "estado": "Normal",
+        "badge": "badge-normal",
+        "ticket_id": null,
+        "detalle": "Servicios en funcionamiento"
+      }
+    },
+    "hall_2": {
+      "nombre": "Hall 2° Piso",
+      "piso": "2p",
+      "conectividad": null,
+      "glpi": {
+        "estado": "Normal",
+        "badge": "badge-normal",
+        "ticket_id": null,
+        "detalle": "Zona de circulación libre"
+      }
+    },
+    "asc_2": {
+      "nombre": "Ascensor 2° Piso",
+      "piso": "2p",
+      "conectividad": null,
+      "glpi": {
+        "estado": "Normal",
+        "badge": "badge-normal",
+        "ticket_id": null,
+        "detalle": "En servicio con botonera interactiva"
+      }
+    },
+    "esc_2": {
+      "nombre": "Escalera principal 2° Piso",
+      "piso": "2p",
+      "conectividad": null,
+      "glpi": {
+        "estado": "Normal",
+        "badge": "badge-normal",
+        "ticket_id": null,
+        "detalle": "Descansos completos y baranda de seguridad"
+      }
+    },
+    "933": {
+      "nombre": "Lab. Informática 933 (Aula 933)",
+      "piso": "3p",
+      "conectividad": {
+        "switch": "Switch Administrable 24p Gigabit PoE (VLAN Alumnos)",
+        "bocas_red": 24,
+        "wifi": "AP Aruba IAP-315 (Red institucional / EDUROAM)"
+      },
+      "glpi": {
+        "estado": "Atención",
+        "badge": "badge-warning",
+        "ticket_id": "GLPI #301",
+        "detalle": "Ticket GLPI #301 (simulado): aire acondicionado ruidoso"
+      }
+    },
+    "932": {
+      "nombre": "Lab. Informática 932 (Aula 932)",
+      "piso": "3p",
+      "conectividad": {
+        "switch": "Switch Administrable 24p Gigabit PoE (VLAN Alumnos)",
+        "bocas_red": 24,
+        "wifi": "AP Aruba IAP-315"
+      },
+      "glpi": {
+        "estado": "Normal",
+        "badge": "badge-normal",
+        "ticket_id": null,
+        "detalle": "Operativo al 100% · Sin incidencias activas"
+      }
+    },
+    "934": {
+      "nombre": "Lab. Informática 934 (Aula 934)",
+      "piso": "3p",
+      "conectividad": {
+        "switch": "Switch Administrable 32p Gigabit PoE",
+        "bocas_red": 32,
+        "wifi": "AP Aruba IAP-315"
+      },
+      "glpi": {
+        "estado": "Normal",
+        "badge": "badge-normal",
+        "ticket_id": null,
+        "detalle": "Operativo al 100% · 28 PCs operativas"
+      }
+    },
+    "930": {
+      "nombre": "Lab. Informática 930 (Aula 930)",
+      "piso": "3p",
+      "conectividad": {
+        "switch": "Switch de borde Cisco Catalyst 48p + Switch secundario 16p Gigabit",
+        "bocas_red": 64,
+        "wifi": "2 AP Aruba IAP-315 balanceados"
+      },
+      "glpi": {
+        "estado": "Normal",
+        "badge": "badge-normal",
+        "ticket_id": null,
+        "detalle": "Laboratorio mayor operativo con 56 puestos activos"
+      }
+    },
+    "931": {
+      "nombre": "Gabinete de Consulta 931",
+      "piso": "3p",
+      "conectividad": {
+        "switch": "Enlace directo al switch del piso",
+        "bocas_red": 4,
+        "wifi": "Cobertura AP Pasillo"
+      },
+      "glpi": {
+        "estado": "Normal",
+        "badge": "badge-normal",
+        "ticket_id": null,
+        "detalle": "Sin incidencias"
+      }
+    },
+    "935": {
+      "nombre": "Gabinete de Consulta 935",
+      "piso": "3p",
+      "conectividad": {
+        "switch": "Enlace directo al switch del piso",
+        "bocas_red": 4,
+        "wifi": "Cobertura AP Pasillo"
+      },
+      "glpi": {
+        "estado": "Normal",
+        "badge": "badge-normal",
+        "ticket_id": null,
+        "detalle": "Sin incidencias"
+      }
+    },
+    "tec3": {
+      "nombre": "Cuarto Técnico 3° Piso",
+      "piso": "3p",
+      "conectividad": {
+        "racks": "Rack de piso 42U con pacheras Cat6 y switches de distribución",
+        "ups": "UPS APC Smart-UPS 3000VA Online"
+      },
+      "glpi": {
+        "estado": "Normal",
+        "badge": "badge-normal",
+        "ticket_id": null,
+        "detalle": "Operatividad y temperaturas normales"
+      }
+    },
+    "san_h_3": {
+      "nombre": "Sanitario Hombres 3° Piso",
+      "piso": "3p",
+      "conectividad": null,
+      "glpi": {
+        "estado": "Normal",
+        "badge": "badge-normal",
+        "ticket_id": null,
+        "detalle": "Servicios en funcionamiento"
+      }
+    },
+    "hall_3": {
+      "nombre": "Hall 3° Piso",
+      "piso": "3p",
+      "conectividad": null,
+      "glpi": {
+        "estado": "Normal",
+        "badge": "badge-normal",
+        "ticket_id": null,
+        "detalle": "Zona de circulación libre"
+      }
+    },
+    "asc_3": {
+      "nombre": "Ascensor 3° Piso",
+      "piso": "3p",
+      "conectividad": null,
+      "glpi": {
+        "estado": "Normal",
+        "badge": "badge-normal",
+        "ticket_id": null,
+        "detalle": "En servicio con botonera interactiva"
+      }
+    },
+    "esc_3": {
+      "nombre": "Escalera principal 3° Piso",
+      "piso": "3p",
+      "conectividad": null,
+      "glpi": {
+        "estado": "Normal",
+        "badge": "badge-normal",
+        "ticket_id": null,
+        "detalle": "Descansos completos y baranda de seguridad"
+      }
+    }
+  }
+}

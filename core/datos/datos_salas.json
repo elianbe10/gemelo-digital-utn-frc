@@ -1,0 +1,1471 @@
+{
+  "metadata": {
+    "proyecto": "Gemelo Digital 3D Edificio Possetto",
+    "institucion": "Universidad Tecnológica Nacional - Facultad Regional Córdoba (UTN FRC)",
+    "area": "Servicios TID / ASTID",
+    "version": "1.0.0",
+    "fecha_actualizacion": "2026-11-04",
+    "pisos": [
+      "subsuelo",
+      "pb",
+      "1p",
+      "2p",
+      "3p"
+    ],
+    "total_salas": 54,
+    "total_laboratorios": 12,
+    "total_maquinas_laboratorios": 378,
+    "descripcion": "Catálogo estructurado de salas, inventario técnico y estado de tickets GLPI"
+  },
+  "tickets_glpi": {
+    "Lab. Informática 913": {
+      "estado": "Atención",
+      "badge": "badge-warning",
+      "ticket_id": "GLPI #201",
+      "detalle": "Ticket GLPI #201 (simulado): proyector sin señal HDMI"
+    },
+    "Lab. Informática 910": {
+      "estado": "Falla crítica",
+      "badge": "badge-danger",
+      "ticket_id": "GLPI #204",
+      "detalle": "Ticket GLPI #204 (simulado): caída del switch de red secundario"
+    },
+    "Lab. Informática 933": {
+      "estado": "Atención",
+      "badge": "badge-warning",
+      "ticket_id": "GLPI #301",
+      "detalle": "Ticket GLPI #301 (simulado): aire acondicionado ruidoso"
+    },
+    "Área ASTID": {
+      "estado": "Atención",
+      "badge": "badge-warning",
+      "ticket_id": "GLPI #102",
+      "detalle": "Ticket GLPI #102 (simulado): WiFi saturado"
+    }
+  },
+  "salas": [
+    {
+      "id": "s_fisica_1",
+      "piso": "subsuelo",
+      "nombre": "Laboratorio de Física 1 (S-01)",
+      "tipo": "Laboratorio",
+      "rect": [
+        48,
+        152,
+        432,
+        492
+      ],
+      "superficie_m2": 86.5,
+      "equipamiento": {
+        "maquinas": 0,
+        "capacidad_puestos": 30,
+        "distribucion": "Mesadas de óptica y electromagnetismo",
+        "instrumental": "Osciloscopios, fuentes de tensión, bancos ópticos"
+      },
+      "glpi": {
+        "estado": "Normal",
+        "badge": "badge-normal",
+        "ticket_id": null,
+        "detalle": "Sin incidencias"
+      }
+    },
+    {
+      "id": "s_local_tec",
+      "piso": "subsuelo",
+      "nombre": "Local Técnico Subsuelo",
+      "tipo": "Servicio",
+      "rect": [
+        438,
+        152,
+        572,
+        408
+      ],
+      "superficie_m2": 22.0,
+      "equipamiento": {
+        "maquinas": 0,
+        "distribucion": "Tableros seccionales de bombas y fuerza motriz"
+      },
+      "glpi": {
+        "estado": "Normal",
+        "badge": "badge-normal",
+        "ticket_id": null,
+        "detalle": "Normal"
+      }
+    },
+    {
+      "id": "s_fisica_2",
+      "piso": "subsuelo",
+      "nombre": "Laboratorio de Física 2 (S-02)",
+      "tipo": "Laboratorio",
+      "rects": [
+        [
+          692,
+          152,
+          1212,
+          430
+        ],
+        [
+          805,
+          430,
+          1212,
+          708
+        ]
+      ],
+      "superficie_m2": 142.0,
+      "equipamiento": {
+        "maquinas": 0,
+        "capacidad_puestos": 45,
+        "distribucion": "Mesadas centrales de mecánica y estática con puerta doble"
+      },
+      "glpi": {
+        "estado": "Normal",
+        "badge": "badge-normal",
+        "ticket_id": null,
+        "detalle": "Normal"
+      }
+    },
+    {
+      "id": "s_hall",
+      "piso": "subsuelo",
+      "nombre": "Hall Subsuelo",
+      "tipo": "Hall",
+      "rect": [
+        452,
+        438,
+        798,
+        712
+      ],
+      "superficie_m2": 58.0,
+      "equipamiento": null,
+      "glpi": {
+        "estado": "Normal",
+        "badge": "badge-normal",
+        "ticket_id": null,
+        "detalle": "Circulación abierta"
+      }
+    },
+    {
+      "id": "s_fisica_3",
+      "piso": "subsuelo",
+      "nombre": "Laboratorio de Física 3 (S-03)",
+      "tipo": "Laboratorio",
+      "rect": [
+        48,
+        502,
+        442,
+        1158
+      ],
+      "superficie_m2": 155.0,
+      "equipamiento": {
+        "maquinas": 0,
+        "capacidad_puestos": 50,
+        "distribucion": "Laboratorio mayor de física experimental con puerta doble"
+      },
+      "glpi": {
+        "estado": "Normal",
+        "badge": "badge-normal",
+        "ticket_id": null,
+        "detalle": "Normal"
+      }
+    },
+    {
+      "id": "s_escalera",
+      "piso": "subsuelo",
+      "nombre": "Escalera Subsuelo",
+      "tipo": "Escalera",
+      "rect": [
+        458,
+        722,
+        682,
+        998
+      ],
+      "superficie_m2": 18.0,
+      "equipamiento": null,
+      "glpi": {
+        "estado": "Normal",
+        "badge": "badge-normal",
+        "ticket_id": null,
+        "detalle": "Conexión a Planta Baja"
+      }
+    },
+    {
+      "id": "s_ascensor",
+      "piso": "subsuelo",
+      "nombre": "Ascensor Subsuelo",
+      "tipo": "Ascensor",
+      "rect": [
+        582,
+        306,
+        688,
+        430
+      ],
+      "superficie_m2": 4.5,
+      "equipamiento": null,
+      "glpi": {
+        "estado": "Normal",
+        "badge": "badge-normal",
+        "ticket_id": null,
+        "detalle": "Parada nivel -3.50 m"
+      }
+    },
+    {
+      "id": "s_taller",
+      "piso": "subsuelo",
+      "nombre": "Taller de Física (S-04)",
+      "tipo": "Taller",
+      "rects": [
+        [
+          692,
+          722,
+          1212,
+          1002
+        ],
+        [
+          830,
+          1002,
+          1212,
+          1150
+        ]
+      ],
+      "superficie_m2": 98.0,
+      "equipamiento": {
+        "maquinas": 0,
+        "distribucion": "Bancos de trabajo, tornos, fresas y calibración de instrumentos"
+      },
+      "glpi": {
+        "estado": "Normal",
+        "badge": "badge-normal",
+        "ticket_id": null,
+        "detalle": "Normal"
+      }
+    },
+    {
+      "id": "s_deposito",
+      "piso": "subsuelo",
+      "nombre": "Depósito Subsuelo",
+      "tipo": "Servicio",
+      "rect": [
+        452,
+        1012,
+        818,
+        1150
+      ],
+      "superficie_m2": 32.0,
+      "equipamiento": null,
+      "glpi": {
+        "estado": "Normal",
+        "badge": "badge-normal",
+        "ticket_id": null,
+        "detalle": "Normal"
+      }
+    },
+    {
+      "id": "pb_fisica_norte",
+      "piso": "pb",
+      "nombre": "Departamento de Física - Norte (28.65 m²)",
+      "tipo": "Oficina",
+      "rect": [
+        162,
+        168,
+        528,
+        408
+      ],
+      "superficie_m2": 28.65,
+      "equipamiento": {
+        "maquinas": 3,
+        "distribucion": "Dirección y secretaría del Departamento de Física con puerta doble PB-1"
+      },
+      "glpi": {
+        "estado": "Normal",
+        "badge": "badge-normal",
+        "ticket_id": null,
+        "detalle": "Normal"
+      }
+    },
+    {
+      "id": "pb_san_1",
+      "piso": "pb",
+      "nombre": "Sanitario PB (7.05 m²)",
+      "tipo": "Sanitario",
+      "rect": [
+        162,
+        422,
+        352,
+        535
+      ],
+      "superficie_m2": 7.05,
+      "equipamiento": null,
+      "glpi": {
+        "estado": "Normal",
+        "badge": "badge-normal",
+        "ticket_id": null,
+        "detalle": "Normal"
+      }
+    },
+    {
+      "id": "pb_san_2",
+      "piso": "pb",
+      "nombre": "Sanitario PB (8.05 m²)",
+      "tipo": "Sanitario",
+      "rect": [
+        162,
+        548,
+        412,
+        680
+      ],
+      "superficie_m2": 8.05,
+      "equipamiento": null,
+      "glpi": {
+        "estado": "Normal",
+        "badge": "badge-normal",
+        "ticket_id": null,
+        "detalle": "Normal"
+      }
+    },
+    {
+      "id": "pb_hall",
+      "piso": "pb",
+      "nombre": "Hall de Ingreso (226.70 m²)",
+      "tipo": "Hall",
+      "rect": [
+        420,
+        412,
+        935,
+        685
+      ],
+      "superficie_m2": 226.7,
+      "equipamiento": {
+        "cartelera": "Cartelera mural con afiches universitarios",
+        "seguridad": "Matafuegos IRAM y señalética direccional"
+      },
+      "glpi": {
+        "estado": "Normal",
+        "badge": "badge-normal",
+        "ticket_id": null,
+        "detalle": "Ingreso institucional principal"
+      }
+    },
+    {
+      "id": "pb_astid",
+      "piso": "pb",
+      "nombre": "Área ASTID (Servicios TID)",
+      "tipo": "Oficina",
+      "rects": [
+        [
+          942,
+          262,
+          1282,
+          566
+        ],
+        [
+          996,
+          566,
+          1282,
+          620
+        ]
+      ],
+      "superficie_m2": 64.0,
+      "equipamiento": {
+        "maquinas": 8,
+        "distribucion": "Área de soporte técnico, mesa de ayuda, servidores y atención docente",
+        "conectividad": {
+          "red": "Centro de cableado principal ASTID",
+          "wifi": "AP ASTID-TID"
+        }
+      },
+      "glpi": {
+        "estado": "Atención",
+        "badge": "badge-warning",
+        "ticket_id": "GLPI #102",
+        "detalle": "Ticket GLPI #102 (simulado): WiFi saturado"
+      }
+    },
+    {
+      "id": "pb_entrada",
+      "piso": "pb",
+      "nombre": "Entrada ASTID / RRII",
+      "tipo": "Hall",
+      "rect": [
+        936,
+        574,
+        996,
+        678
+      ],
+      "superficie_m2": 8.5,
+      "equipamiento": null,
+      "glpi": {
+        "estado": "Normal",
+        "badge": "badge-normal",
+        "ticket_id": null,
+        "detalle": "Puerta doble vidriada al Hall"
+      }
+    },
+    {
+      "id": "pb_rrii",
+      "piso": "pb",
+      "nombre": "Relaciones Internacionales (RRII)",
+      "tipo": "Oficina",
+      "rects": [
+        [
+          942,
+          686,
+          1282,
+          1045
+        ],
+        [
+          996,
+          632,
+          1282,
+          686
+        ]
+      ],
+      "superficie_m2": 58.0,
+      "equipamiento": {
+        "maquinas": 5,
+        "distribucion": "Atención a convenios internacionales, becas y movilidad estudiantil"
+      },
+      "glpi": {
+        "estado": "Normal",
+        "badge": "badge-normal",
+        "ticket_id": null,
+        "detalle": "Normal"
+      }
+    },
+    {
+      "id": "pb_fisica_sur",
+      "piso": "pb",
+      "nombre": "Dirección Área Física [900] (57.10 m²)",
+      "tipo": "Oficina",
+      "rect": [
+        162,
+        692,
+        552,
+        1168
+      ],
+      "superficie_m2": 57.1,
+      "equipamiento": {
+        "maquinas": 4,
+        "distribucion": "Oficinas docentes y dirección con puerta doble maciza lustrada"
+      },
+      "glpi": {
+        "estado": "Normal",
+        "badge": "badge-normal",
+        "ticket_id": null,
+        "detalle": "Normal"
+      }
+    },
+    {
+      "id": "pb_ascensor",
+      "piso": "pb",
+      "nombre": "Ascensor PB",
+      "tipo": "Ascensor",
+      "rect": [
+        694,
+        310,
+        790,
+        412
+      ],
+      "superficie_m2": 4.5,
+      "equipamiento": null,
+      "glpi": {
+        "estado": "Normal",
+        "badge": "badge-normal",
+        "ticket_id": null,
+        "detalle": "Parada nivel 0.00 m"
+      }
+    },
+    {
+      "id": "pb_escalera",
+      "piso": "pb",
+      "nombre": "Escalera principal PB",
+      "tipo": "Escalera",
+      "rect": [
+        568,
+        692,
+        790,
+        1028
+      ],
+      "superficie_m2": 18.2,
+      "equipamiento": null,
+      "glpi": {
+        "estado": "Normal",
+        "badge": "badge-normal",
+        "ticket_id": null,
+        "detalle": "Arranque hacia 1° Piso"
+      }
+    },
+    {
+      "id": "pb_san_disc",
+      "piso": "pb",
+      "nombre": "Sanitario Accesible PB (4.20 m²)",
+      "tipo": "Sanitario",
+      "rect": [
+        798,
+        745,
+        905,
+        880
+      ],
+      "superficie_m2": 4.2,
+      "equipamiento": null,
+      "glpi": {
+        "estado": "Normal",
+        "badge": "badge-normal",
+        "ticket_id": null,
+        "detalle": "Normal"
+      }
+    },
+    {
+      "id": "pb_esc_emerg",
+      "piso": "pb",
+      "nombre": "Escalera de Emergencia (11.35 m²)",
+      "tipo": "Escalera",
+      "rect": [
+        568,
+        1035,
+        908,
+        1140
+      ],
+      "superficie_m2": 11.35,
+      "equipamiento": null,
+      "glpi": {
+        "estado": "Normal",
+        "badge": "badge-normal",
+        "ticket_id": null,
+        "detalle": "Salida libre a patio inglés y exterior"
+      }
+    },
+    {
+      "id": "913",
+      "piso": "1p",
+      "nombre": "Lab. Informática 913 (Aula 913)",
+      "tipo": "Laboratorio",
+      "rect": [
+        160,
+        80,
+        540,
+        478
+      ],
+      "superficie_m2": 67.2,
+      "equipamiento": {
+        "maquinas": 21,
+        "capacidad_puestos": 21,
+        "distribucion": "3 filas por lado pegadas a la pared (4+4+4 ventana Norte y 3+3+3 puerta Sur)",
+        "repisa_gabinete": "Repisa continua suspendida de punta a punta unida a los bancos",
+        "pizarron": "Pizarrón blanco acrílico 2.85 m con marco metálico",
+        "proyector": "Proyector HDMI cenital",
+        "tarima": false,
+        "climatizacion": "Equipo Split frío/calor 6000 Fg",
+        "conectividad": {
+          "switch": "Switch Administrable 24p Gigabit PoE (VLAN Alumnos)",
+          "bocas_red": 24,
+          "wifi": "AP Aruba IAP-315 (Red institucional / EDUROAM)"
+        }
+      },
+      "glpi": {
+        "estado": "Atención",
+        "badge": "badge-warning",
+        "ticket_id": "GLPI #201",
+        "detalle": "Ticket GLPI #201 (simulado): proyector sin señal HDMI"
+      }
+    },
+    {
+      "id": "912",
+      "piso": "1p",
+      "nombre": "Lab. Informática 912 (Aula 912)",
+      "tipo": "Laboratorio",
+      "rect": [
+        925,
+        80,
+        1315,
+        468
+      ],
+      "superficie_m2": 68.5,
+      "equipamiento": {
+        "maquinas": 21,
+        "capacidad_puestos": 21,
+        "distribucion": "3 filas por lado pegadas a la pared (4+4+4 ventana Norte y 3+3+3 puerta Sur)",
+        "repisa_gabinete": "Repisa continua suspendida de punta a punta unida a los bancos",
+        "pizarron": "Pizarrón blanco acrílico 2.85 m con marco metálico",
+        "proyector": "Proyector HDMI cenital",
+        "tarima": false,
+        "climatizacion": "Equipo Split frío/calor 6000 Fg",
+        "conectividad": {
+          "switch": "Switch Administrable 24p Gigabit PoE (VLAN Alumnos)",
+          "bocas_red": 24,
+          "wifi": "AP Aruba IAP-315"
+        }
+      },
+      "glpi": {
+        "estado": "Normal",
+        "badge": "badge-normal",
+        "ticket_id": null,
+        "detalle": "Operativo al 100% · Sin incidencias activas"
+      }
+    },
+    {
+      "id": "914",
+      "piso": "1p",
+      "nombre": "Lab. Informática 914 (Aula 914)",
+      "tipo": "Laboratorio",
+      "rect": [
+        160,
+        595,
+        550,
+        1072
+      ],
+      "superficie_m2": 83.2,
+      "equipamiento": {
+        "maquinas": 28,
+        "capacidad_puestos": 28,
+        "distribucion": "7 bancos pegados a pared (4×4 lado ventana Sur y 3×4 lado puerta Norte) + escritorio docente adosado",
+        "repisa_gabinete": "Repisa continua suspendida de punta a punta unida a los bancos",
+        "pizarron": "Pizarrón blanco acrílico 3.10 m con portaborrador de aluminio",
+        "proyector": "Proyector digital colgante sobre eje de pasillo",
+        "senaletica": "Cartel acrílico LED verde SALIDA frente a puerta doble",
+        "tarima": false,
+        "climatizacion": "2 equipos Split frío/calor 4500 Fg",
+        "conectividad": {
+          "switch": "Switch Administrable 32p Gigabit PoE",
+          "bocas_red": 32,
+          "wifi": "AP Aruba IAP-315"
+        }
+      },
+      "glpi": {
+        "estado": "Normal",
+        "badge": "badge-normal",
+        "ticket_id": null,
+        "detalle": "Operativo al 100% · 28 PCs operativas"
+      }
+    },
+    {
+      "id": "910",
+      "piso": "1p",
+      "nombre": "Lab. Informática 910 (Aula 910)",
+      "tipo": "Laboratorio",
+      "rect": [
+        925,
+        595,
+        1712,
+        1072
+      ],
+      "superficie_m2": 168.0,
+      "equipamiento": {
+        "maquinas": 56,
+        "capacidad_puestos": 56,
+        "distribucion": "7 filas × 8 máquinas (4 de cada lado del pasillo central pegadas a pared Norte y Sur)",
+        "repisa_gabinete": "Repisas continuas unidas a los bancos en los 14 mesones",
+        "pizarron": "Pizarrón verde central de 3.80 m con marco de aluminio",
+        "proyector": "Proyector digital cenital de alta potencia HDMI",
+        "tarima": true,
+        "detalle_tarima": "Tarima docente trapezoidal en madera parquet con escritorio docente y 2 sillas",
+        "climatizacion": "4 equipos Split frío/calor 6000 Fg",
+        "conectividad": {
+          "switch": "Switch de borde Cisco Catalyst 48p + Switch secundario 16p Gigabit",
+          "bocas_red": 64,
+          "wifi": "2 AP Aruba IAP-315 balanceados"
+        }
+      },
+      "glpi": {
+        "estado": "Falla crítica",
+        "badge": "badge-danger",
+        "ticket_id": "GLPI #204",
+        "detalle": "Ticket GLPI #204 (simulado): caída del switch de red secundario"
+      }
+    },
+    {
+      "id": "911",
+      "piso": "1p",
+      "nombre": "Gabinete de Consulta 911",
+      "tipo": "Gabinete",
+      "rect": [
+        1092,
+        478,
+        1315,
+        582
+      ],
+      "superficie_m2": 18.5,
+      "equipamiento": {
+        "maquinas": 2,
+        "capacidad_puestos": 4,
+        "distribucion": "2 puestos docentes de consulta y atención a alumnos",
+        "pizarron": "Pizarrón acrílico mural 1.50 m",
+        "climatizacion": "1 Split frío/calor 3000 Fg",
+        "conectividad": {
+          "switch": "Enlace directo al switch del piso",
+          "bocas_red": 4,
+          "wifi": "Cobertura AP Pasillo"
+        }
+      },
+      "glpi": {
+        "estado": "Normal",
+        "badge": "badge-normal",
+        "ticket_id": null,
+        "detalle": "Sin incidencias"
+      }
+    },
+    {
+      "id": "915",
+      "piso": "1p",
+      "nombre": "Gabinete de Consulta 915",
+      "tipo": "Gabinete",
+      "rect": [
+        562,
+        655,
+        682,
+        928
+      ],
+      "superficie_m2": 21.0,
+      "equipamiento": {
+        "maquinas": 2,
+        "capacidad_puestos": 4,
+        "distribucion": "Puestos de consulta docente con salida al Balcón cubierto",
+        "puerta_balcon": "Puerta vidriada batiente de aluminio Aluar A30 al Balcón cubierto",
+        "pizarron": "Pizarrón acrílico mural 1.50 m",
+        "climatizacion": "1 Split frío/calor 3000 Fg",
+        "conectividad": {
+          "switch": "Enlace directo al switch del piso",
+          "bocas_red": 4,
+          "wifi": "Cobertura AP Pasillo"
+        }
+      },
+      "glpi": {
+        "estado": "Normal",
+        "badge": "badge-normal",
+        "ticket_id": null,
+        "detalle": "Sin incidencias"
+      }
+    },
+    {
+      "id": "tec1",
+      "piso": "1p",
+      "nombre": "Cuarto Técnico 1° Piso",
+      "tipo": "Servicio",
+      "rect": [
+        548,
+        80,
+        684,
+        350
+      ],
+      "superficie_m2": 14.2,
+      "equipamiento": {
+        "maquinas": 0,
+        "distribucion": "Tableros de distribución eléctrica y racks de comunicaciones del piso",
+        "conectividad": {
+          "racks": "Rack de piso 42U con pacheras Cat6 y switches de distribución",
+          "ups": "UPS APC Smart-UPS 3000VA Online"
+        }
+      },
+      "glpi": {
+        "estado": "Normal",
+        "badge": "badge-normal",
+        "ticket_id": null,
+        "detalle": "Operatividad y temperaturas normales"
+      }
+    },
+    {
+      "id": "san_h_1",
+      "piso": "1p",
+      "nombre": "Sanitario Hombres 1° Piso",
+      "tipo": "Sanitario",
+      "rect": [
+        806,
+        80,
+        908,
+        300
+      ],
+      "superficie_m2": 12.8,
+      "equipamiento": null,
+      "glpi": {
+        "estado": "Normal",
+        "badge": "badge-normal",
+        "ticket_id": null,
+        "detalle": "Servicios en funcionamiento"
+      }
+    },
+    {
+      "id": "hall_1",
+      "piso": "1p",
+      "nombre": "Hall 1° Piso",
+      "tipo": "Hall",
+      "rect": [
+        630,
+        365,
+        918,
+        588
+      ],
+      "superficie_m2": 38.0,
+      "equipamiento": null,
+      "glpi": {
+        "estado": "Normal",
+        "badge": "badge-normal",
+        "ticket_id": null,
+        "detalle": "Zona de circulación libre"
+      }
+    },
+    {
+      "id": "asc_1",
+      "piso": "1p",
+      "nombre": "Ascensor 1° Piso",
+      "tipo": "Ascensor",
+      "rect": [
+        698,
+        236,
+        786,
+        354
+      ],
+      "superficie_m2": 4.5,
+      "equipamiento": {
+        "capacidad": "8 personas / 630 kg",
+        "velocidad": "1.0 m/s"
+      },
+      "glpi": {
+        "estado": "Normal",
+        "badge": "badge-normal",
+        "ticket_id": null,
+        "detalle": "En servicio con botonera interactiva"
+      }
+    },
+    {
+      "id": "esc_1",
+      "piso": "1p",
+      "nombre": "Escalera principal 1° Piso",
+      "tipo": "Escalera",
+      "rect": [
+        690,
+        648,
+        908,
+        928
+      ],
+      "superficie_m2": 18.2,
+      "equipamiento": null,
+      "glpi": {
+        "estado": "Normal",
+        "badge": "badge-normal",
+        "ticket_id": null,
+        "detalle": "Descansos completos y baranda de seguridad"
+      }
+    },
+    {
+      "id": "923",
+      "piso": "2p",
+      "nombre": "Lab. Informática 923 (Aula 923)",
+      "tipo": "Laboratorio",
+      "rect": [
+        160,
+        80,
+        540,
+        478
+      ],
+      "superficie_m2": 67.2,
+      "equipamiento": {
+        "maquinas": 21,
+        "capacidad_puestos": 21,
+        "distribucion": "3 filas por lado pegadas a la pared (4+4+4 ventana Norte y 3+3+3 puerta Sur)",
+        "repisa_gabinete": "Repisa continua suspendida de punta a punta unida a los bancos",
+        "pizarron": "Pizarrón blanco acrílico 2.85 m con marco metálico",
+        "proyector": "Proyector HDMI cenital",
+        "tarima": false,
+        "climatizacion": "Equipo Split frío/calor 6000 Fg",
+        "conectividad": {
+          "switch": "Switch Administrable 24p Gigabit PoE (VLAN Alumnos)",
+          "bocas_red": 24,
+          "wifi": "AP Aruba IAP-315 (Red institucional / EDUROAM)"
+        }
+      },
+      "glpi": {
+        "estado": "Normal",
+        "badge": "badge-normal",
+        "ticket_id": null,
+        "detalle": "Sin incidencias reportadas"
+      }
+    },
+    {
+      "id": "922",
+      "piso": "2p",
+      "nombre": "Lab. Informática 922 (Aula 922)",
+      "tipo": "Laboratorio",
+      "rect": [
+        925,
+        80,
+        1315,
+        468
+      ],
+      "superficie_m2": 68.5,
+      "equipamiento": {
+        "maquinas": 21,
+        "capacidad_puestos": 21,
+        "distribucion": "3 filas por lado pegadas a la pared (4+4+4 ventana Norte y 3+3+3 puerta Sur)",
+        "repisa_gabinete": "Repisa continua suspendida de punta a punta unida a los bancos",
+        "pizarron": "Pizarrón blanco acrílico 2.85 m con marco metálico",
+        "proyector": "Proyector HDMI cenital",
+        "tarima": false,
+        "climatizacion": "Equipo Split frío/calor 6000 Fg",
+        "conectividad": {
+          "switch": "Switch Administrable 24p Gigabit PoE (VLAN Alumnos)",
+          "bocas_red": 24,
+          "wifi": "AP Aruba IAP-315"
+        }
+      },
+      "glpi": {
+        "estado": "Normal",
+        "badge": "badge-normal",
+        "ticket_id": null,
+        "detalle": "Operativo al 100% · Sin incidencias activas"
+      }
+    },
+    {
+      "id": "924",
+      "piso": "2p",
+      "nombre": "Lab. Informática 924 (Aula 924)",
+      "tipo": "Laboratorio",
+      "rect": [
+        160,
+        595,
+        550,
+        1072
+      ],
+      "superficie_m2": 83.2,
+      "equipamiento": {
+        "maquinas": 28,
+        "capacidad_puestos": 28,
+        "distribucion": "7 bancos pegados a pared (4×4 lado ventana Sur y 3×4 lado puerta Norte) + escritorio docente adosado",
+        "repisa_gabinete": "Repisa continua suspendida de punta a punta unida a los bancos",
+        "pizarron": "Pizarrón blanco acrílico 3.10 m con portaborrador de aluminio",
+        "proyector": "Proyector digital colgante sobre eje de pasillo",
+        "senaletica": "Cartel acrílico LED verde SALIDA frente a puerta doble",
+        "tarima": false,
+        "climatizacion": "2 equipos Split frío/calor 4500 Fg",
+        "conectividad": {
+          "switch": "Switch Administrable 32p Gigabit PoE",
+          "bocas_red": 32,
+          "wifi": "AP Aruba IAP-315"
+        }
+      },
+      "glpi": {
+        "estado": "Normal",
+        "badge": "badge-normal",
+        "ticket_id": null,
+        "detalle": "Operativo al 100% · 28 PCs operativas"
+      }
+    },
+    {
+      "id": "920",
+      "piso": "2p",
+      "nombre": "Lab. Informática 920 (Aula 920)",
+      "tipo": "Laboratorio",
+      "rect": [
+        925,
+        595,
+        1712,
+        1072
+      ],
+      "superficie_m2": 168.0,
+      "equipamiento": {
+        "maquinas": 56,
+        "capacidad_puestos": 56,
+        "distribucion": "7 filas × 8 máquinas (4 de cada lado del pasillo central pegadas a pared Norte y Sur)",
+        "repisa_gabinete": "Repisas continuas unidas a los bancos en los 14 mesones",
+        "pizarron": "Pizarrón verde central de 3.80 m con marco de aluminio",
+        "proyector": "Proyector digital cenital de alta potencia HDMI",
+        "tarima": true,
+        "detalle_tarima": "Tarima docente trapezoidal en madera parquet con escritorio docente y 2 sillas",
+        "climatizacion": "4 equipos Split frío/calor 6000 Fg",
+        "conectividad": {
+          "switch": "Switch de borde Cisco Catalyst 48p + Switch secundario 16p Gigabit",
+          "bocas_red": 64,
+          "wifi": "2 AP Aruba IAP-315 balanceados"
+        }
+      },
+      "glpi": {
+        "estado": "Normal",
+        "badge": "badge-normal",
+        "ticket_id": null,
+        "detalle": "Laboratorio mayor operativo con 56 puestos activos"
+      }
+    },
+    {
+      "id": "921",
+      "piso": "2p",
+      "nombre": "Gabinete de Consulta 921",
+      "tipo": "Gabinete",
+      "rect": [
+        1092,
+        478,
+        1315,
+        582
+      ],
+      "superficie_m2": 18.5,
+      "equipamiento": {
+        "maquinas": 2,
+        "capacidad_puestos": 4,
+        "distribucion": "2 puestos docentes de consulta y atención a alumnos",
+        "pizarron": "Pizarrón acrílico mural 1.50 m",
+        "climatizacion": "1 Split frío/calor 3000 Fg",
+        "conectividad": {
+          "switch": "Enlace directo al switch del piso",
+          "bocas_red": 4,
+          "wifi": "Cobertura AP Pasillo"
+        }
+      },
+      "glpi": {
+        "estado": "Normal",
+        "badge": "badge-normal",
+        "ticket_id": null,
+        "detalle": "Sin incidencias"
+      }
+    },
+    {
+      "id": "925",
+      "piso": "2p",
+      "nombre": "Gabinete de Consulta 925",
+      "tipo": "Gabinete",
+      "rect": [
+        562,
+        655,
+        682,
+        928
+      ],
+      "superficie_m2": 21.0,
+      "equipamiento": {
+        "maquinas": 2,
+        "capacidad_puestos": 4,
+        "distribucion": "Puestos de consulta docente con salida al Balcón cubierto",
+        "puerta_balcon": "Puerta vidriada batiente de aluminio Aluar A30 al Balcón cubierto",
+        "pizarron": "Pizarrón acrílico mural 1.50 m",
+        "climatizacion": "1 Split frío/calor 3000 Fg",
+        "conectividad": {
+          "switch": "Enlace directo al switch del piso",
+          "bocas_red": 4,
+          "wifi": "Cobertura AP Pasillo"
+        }
+      },
+      "glpi": {
+        "estado": "Normal",
+        "badge": "badge-normal",
+        "ticket_id": null,
+        "detalle": "Sin incidencias"
+      }
+    },
+    {
+      "id": "tec2",
+      "piso": "2p",
+      "nombre": "Cuarto Técnico 2° Piso",
+      "tipo": "Servicio",
+      "rect": [
+        548,
+        80,
+        684,
+        350
+      ],
+      "superficie_m2": 14.2,
+      "equipamiento": {
+        "maquinas": 0,
+        "distribucion": "Tableros de distribución eléctrica y racks de comunicaciones del piso",
+        "conectividad": {
+          "racks": "Rack de piso 42U con pacheras Cat6 y switches de distribución",
+          "ups": "UPS APC Smart-UPS 3000VA Online"
+        }
+      },
+      "glpi": {
+        "estado": "Normal",
+        "badge": "badge-normal",
+        "ticket_id": null,
+        "detalle": "Operatividad y temperaturas normales"
+      }
+    },
+    {
+      "id": "san_h_2",
+      "piso": "2p",
+      "nombre": "Sanitario Hombres 2° Piso",
+      "tipo": "Sanitario",
+      "rect": [
+        806,
+        80,
+        908,
+        300
+      ],
+      "superficie_m2": 12.8,
+      "equipamiento": null,
+      "glpi": {
+        "estado": "Normal",
+        "badge": "badge-normal",
+        "ticket_id": null,
+        "detalle": "Servicios en funcionamiento"
+      }
+    },
+    {
+      "id": "hall_2",
+      "piso": "2p",
+      "nombre": "Hall 2° Piso",
+      "tipo": "Hall",
+      "rect": [
+        630,
+        365,
+        918,
+        588
+      ],
+      "superficie_m2": 38.0,
+      "equipamiento": null,
+      "glpi": {
+        "estado": "Normal",
+        "badge": "badge-normal",
+        "ticket_id": null,
+        "detalle": "Zona de circulación libre"
+      }
+    },
+    {
+      "id": "asc_2",
+      "piso": "2p",
+      "nombre": "Ascensor 2° Piso",
+      "tipo": "Ascensor",
+      "rect": [
+        698,
+        236,
+        786,
+        354
+      ],
+      "superficie_m2": 4.5,
+      "equipamiento": {
+        "capacidad": "8 personas / 630 kg",
+        "velocidad": "1.0 m/s"
+      },
+      "glpi": {
+        "estado": "Normal",
+        "badge": "badge-normal",
+        "ticket_id": null,
+        "detalle": "En servicio con botonera interactiva"
+      }
+    },
+    {
+      "id": "esc_2",
+      "piso": "2p",
+      "nombre": "Escalera principal 2° Piso",
+      "tipo": "Escalera",
+      "rect": [
+        690,
+        648,
+        908,
+        928
+      ],
+      "superficie_m2": 18.2,
+      "equipamiento": null,
+      "glpi": {
+        "estado": "Normal",
+        "badge": "badge-normal",
+        "ticket_id": null,
+        "detalle": "Descansos completos y baranda de seguridad"
+      }
+    },
+    {
+      "id": "933",
+      "piso": "3p",
+      "nombre": "Lab. Informática 933 (Aula 933)",
+      "tipo": "Laboratorio",
+      "rect": [
+        160,
+        80,
+        540,
+        478
+      ],
+      "superficie_m2": 67.2,
+      "equipamiento": {
+        "maquinas": 21,
+        "capacidad_puestos": 21,
+        "distribucion": "3 filas por lado pegadas a la pared (4+4+4 ventana Norte y 3+3+3 puerta Sur)",
+        "repisa_gabinete": "Repisa continua suspendida de punta a punta unida a los bancos",
+        "pizarron": "Pizarrón blanco acrílico 2.85 m con marco metálico",
+        "proyector": "Proyector HDMI cenital",
+        "tarima": false,
+        "climatizacion": "Equipo Split frío/calor 6000 Fg",
+        "conectividad": {
+          "switch": "Switch Administrable 24p Gigabit PoE (VLAN Alumnos)",
+          "bocas_red": 24,
+          "wifi": "AP Aruba IAP-315 (Red institucional / EDUROAM)"
+        }
+      },
+      "glpi": {
+        "estado": "Atención",
+        "badge": "badge-warning",
+        "ticket_id": "GLPI #301",
+        "detalle": "Ticket GLPI #301 (simulado): aire acondicionado ruidoso"
+      }
+    },
+    {
+      "id": "932",
+      "piso": "3p",
+      "nombre": "Lab. Informática 932 (Aula 932)",
+      "tipo": "Laboratorio",
+      "rect": [
+        925,
+        80,
+        1315,
+        468
+      ],
+      "superficie_m2": 68.5,
+      "equipamiento": {
+        "maquinas": 21,
+        "capacidad_puestos": 21,
+        "distribucion": "3 filas por lado pegadas a la pared (4+4+4 ventana Norte y 3+3+3 puerta Sur)",
+        "repisa_gabinete": "Repisa continua suspendida de punta a punta unida a los bancos",
+        "pizarron": "Pizarrón blanco acrílico 2.85 m con marco metálico",
+        "proyector": "Proyector HDMI cenital",
+        "tarima": false,
+        "climatizacion": "Equipo Split frío/calor 6000 Fg",
+        "conectividad": {
+          "switch": "Switch Administrable 24p Gigabit PoE (VLAN Alumnos)",
+          "bocas_red": 24,
+          "wifi": "AP Aruba IAP-315"
+        }
+      },
+      "glpi": {
+        "estado": "Normal",
+        "badge": "badge-normal",
+        "ticket_id": null,
+        "detalle": "Operativo al 100% · Sin incidencias activas"
+      }
+    },
+    {
+      "id": "934",
+      "piso": "3p",
+      "nombre": "Lab. Informática 934 (Aula 934)",
+      "tipo": "Laboratorio",
+      "rect": [
+        160,
+        595,
+        550,
+        1072
+      ],
+      "superficie_m2": 83.2,
+      "equipamiento": {
+        "maquinas": 28,
+        "capacidad_puestos": 28,
+        "distribucion": "7 bancos pegados a pared (4×4 lado ventana Sur y 3×4 lado puerta Norte) + escritorio docente adosado",
+        "repisa_gabinete": "Repisa continua suspendida de punta a punta unida a los bancos",
+        "pizarron": "Pizarrón blanco acrílico 3.10 m con portaborrador de aluminio",
+        "proyector": "Proyector digital colgante sobre eje de pasillo",
+        "senaletica": "Cartel acrílico LED verde SALIDA frente a puerta doble",
+        "tarima": false,
+        "climatizacion": "2 equipos Split frío/calor 4500 Fg",
+        "conectividad": {
+          "switch": "Switch Administrable 32p Gigabit PoE",
+          "bocas_red": 32,
+          "wifi": "AP Aruba IAP-315"
+        }
+      },
+      "glpi": {
+        "estado": "Normal",
+        "badge": "badge-normal",
+        "ticket_id": null,
+        "detalle": "Operativo al 100% · 28 PCs operativas"
+      }
+    },
+    {
+      "id": "930",
+      "piso": "3p",
+      "nombre": "Lab. Informática 930 (Aula 930)",
+      "tipo": "Laboratorio",
+      "rect": [
+        925,
+        595,
+        1712,
+        1072
+      ],
+      "superficie_m2": 168.0,
+      "equipamiento": {
+        "maquinas": 56,
+        "capacidad_puestos": 56,
+        "distribucion": "7 filas × 8 máquinas (4 de cada lado del pasillo central pegadas a pared Norte y Sur)",
+        "repisa_gabinete": "Repisas continuas unidas a los bancos en los 14 mesones",
+        "pizarron": "Pizarrón verde central de 3.80 m con marco de aluminio",
+        "proyector": "Proyector digital cenital de alta potencia HDMI",
+        "tarima": true,
+        "detalle_tarima": "Tarima docente trapezoidal en madera parquet con escritorio docente y 2 sillas",
+        "climatizacion": "4 equipos Split frío/calor 6000 Fg",
+        "conectividad": {
+          "switch": "Switch de borde Cisco Catalyst 48p + Switch secundario 16p Gigabit",
+          "bocas_red": 64,
+          "wifi": "2 AP Aruba IAP-315 balanceados"
+        }
+      },
+      "glpi": {
+        "estado": "Normal",
+        "badge": "badge-normal",
+        "ticket_id": null,
+        "detalle": "Laboratorio mayor operativo con 56 puestos activos"
+      }
+    },
+    {
+      "id": "931",
+      "piso": "3p",
+      "nombre": "Gabinete de Consulta 931",
+      "tipo": "Gabinete",
+      "rect": [
+        1092,
+        478,
+        1315,
+        582
+      ],
+      "superficie_m2": 18.5,
+      "equipamiento": {
+        "maquinas": 2,
+        "capacidad_puestos": 4,
+        "distribucion": "2 puestos docentes de consulta y atención a alumnos",
+        "pizarron": "Pizarrón acrílico mural 1.50 m",
+        "climatizacion": "1 Split frío/calor 3000 Fg",
+        "conectividad": {
+          "switch": "Enlace directo al switch del piso",
+          "bocas_red": 4,
+          "wifi": "Cobertura AP Pasillo"
+        }
+      },
+      "glpi": {
+        "estado": "Normal",
+        "badge": "badge-normal",
+        "ticket_id": null,
+        "detalle": "Sin incidencias"
+      }
+    },
+    {
+      "id": "935",
+      "piso": "3p",
+      "nombre": "Gabinete de Consulta 935",
+      "tipo": "Gabinete",
+      "rect": [
+        562,
+        655,
+        682,
+        928
+      ],
+      "superficie_m2": 21.0,
+      "equipamiento": {
+        "maquinas": 2,
+        "capacidad_puestos": 4,
+        "distribucion": "Puestos de consulta docente con salida al Balcón cubierto",
+        "puerta_balcon": "Puerta vidriada batiente de aluminio Aluar A30 al Balcón cubierto",
+        "pizarron": "Pizarrón acrílico mural 1.50 m",
+        "climatizacion": "1 Split frío/calor 3000 Fg",
+        "conectividad": {
+          "switch": "Enlace directo al switch del piso",
+          "bocas_red": 4,
+          "wifi": "Cobertura AP Pasillo"
+        }
+      },
+      "glpi": {
+        "estado": "Normal",
+        "badge": "badge-normal",
+        "ticket_id": null,
+        "detalle": "Sin incidencias"
+      }
+    },
+    {
+      "id": "tec3",
+      "piso": "3p",
+      "nombre": "Cuarto Técnico 3° Piso",
+      "tipo": "Servicio",
+      "rect": [
+        548,
+        80,
+        684,
+        350
+      ],
+      "superficie_m2": 14.2,
+      "equipamiento": {
+        "maquinas": 0,
+        "distribucion": "Tableros de distribución eléctrica y racks de comunicaciones del piso",
+        "conectividad": {
+          "racks": "Rack de piso 42U con pacheras Cat6 y switches de distribución",
+          "ups": "UPS APC Smart-UPS 3000VA Online"
+        }
+      },
+      "glpi": {
+        "estado": "Normal",
+        "badge": "badge-normal",
+        "ticket_id": null,
+        "detalle": "Operatividad y temperaturas normales"
+      }
+    },
+    {
+      "id": "san_h_3",
+      "piso": "3p",
+      "nombre": "Sanitario Hombres 3° Piso",
+      "tipo": "Sanitario",
+      "rect": [
+        806,
+        80,
+        908,
+        300
+      ],
+      "superficie_m2": 12.8,
+      "equipamiento": null,
+      "glpi": {
+        "estado": "Normal",
+        "badge": "badge-normal",
+        "ticket_id": null,
+        "detalle": "Servicios en funcionamiento"
+      }
+    },
+    {
+      "id": "hall_3",
+      "piso": "3p",
+      "nombre": "Hall 3° Piso",
+      "tipo": "Hall",
+      "rect": [
+        630,
+        365,
+        918,
+        588
+      ],
+      "superficie_m2": 38.0,
+      "equipamiento": null,
+      "glpi": {
+        "estado": "Normal",
+        "badge": "badge-normal",
+        "ticket_id": null,
+        "detalle": "Zona de circulación libre"
+      }
+    },
+    {
+      "id": "asc_3",
+      "piso": "3p",
+      "nombre": "Ascensor 3° Piso",
+      "tipo": "Ascensor",
+      "rect": [
+        698,
+        236,
+        786,
+        354
+      ],
+      "superficie_m2": 4.5,
+      "equipamiento": {
+        "capacidad": "8 personas / 630 kg",
+        "velocidad": "1.0 m/s"
+      },
+      "glpi": {
+        "estado": "Normal",
+        "badge": "badge-normal",
+        "ticket_id": null,
+        "detalle": "En servicio con botonera interactiva"
+      }
+    },
+    {
+      "id": "esc_3",
+      "piso": "3p",
+      "nombre": "Escalera principal 3° Piso",
+      "tipo": "Escalera",
+      "rect": [
+        690,
+        648,
+        908,
+        928
+      ],
+      "superficie_m2": 18.2,
+      "equipamiento": null,
+      "glpi": {
+        "estado": "Normal",
+        "badge": "badge-normal",
+        "ticket_id": null,
+        "detalle": "Descansos completos y baranda de seguridad"
+      }
+    }
+  ]
+}

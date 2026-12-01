@@ -1,0 +1,16 @@
+# Videos y documentos binarios pesados
+*.mp4
+*.pdf
+
+# Imágenes auxiliares de depuración y recortes
+planos/debug_*.png
+planos/crop_*.png
+
+# Python / caché / sistema
+__pycache__/
+*.py[cod]
+.venv/
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store

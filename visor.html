@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edificio Possetto 3D — Visor Interactivo</title>
+    <script>try { if (localStorage.getItem('visor-tema') !== 'claro') document.documentElement.classList.add('tema-oscuro'); } catch (e) { document.documentElement.classList.add('tema-oscuro'); }</script>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        body {
+            overflow: hidden;
+            background-color: #12121c;
+            color: #ffffff;
+        }
+        #canvas-container {
+            width: 100vw;
+            height: 100vh;
+        }
+
+        /* ---------- Panel lateral ---------- */
+        #ui-container {
+            position: absolute;
+            top: 16px;
+            left: 16px;
+            max-height: calc(100vh - 32px);
+            overflow-y: auto;
+            background: rgba(20, 20, 32, 0.9);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            padding: 16px;
+            border-radius: 14px;
+            width: 300px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+            z-index: 10;
+            transition: transform 0.25s ease, opacity 0.25s ease;
+        }
+        #ui-container.oculto {
+            transform: translateX(-340px);
+            opacity: 0;
+            pointer-events: none;
+        }
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 4px;
+        }
+        h1 {
+            font-size: 1.15rem;
+            color: #4facfe;
+        }
+        .btn-icono {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            color: #ddd;
+            width: 30px;
+            height: 30px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+        .btn-icono:hover { background: rgba(79, 172, 254, 0.25); }
+        p.subtitle {
+            font-size: 0.78rem;
+            color: #a0a0b8;
+            margin-bottom: 12px;
+            line-height: 1.3;
+        }
+
+        /* Botón flotante para volver a mostrar el panel */
+        #btn-mostrar-panel {
+            position: absolute;
+            top: 16px;
+            left: 16px;
+            z-index: 11;
+            display: none;
+            background: rgba(20, 20, 32, 0.9);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #4facfe;
+            padding: 8px 12px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .section-title {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #4facfe;
+            margin-bottom: 6px;
+            font-weight: 600;
+        }
+
+        /* ---------- Modo de cámara ---------- */
+        .camera-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px;
+            margin-bottom: 8px;
+        }
+        .btn-cam {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            color: #ddd;
+            padding: 10px 6px;
+            border-radius: 8px;
+            font-size: 0.82rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .btn-cam:hover { background: rgba(79, 172, 254, 0.2); border-color: #4facfe; }
+        .btn-cam.active {
+            background: #4facfe;
+            color: #0d1117;
+            font-weight: bold;
+            border-color: #4facfe;
+        }
+        .opciones {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14px;
+            font-size: 0.8rem;
+            color: #ccc;
+        }
+        .opciones label { cursor: pointer; display: flex; align-items: center; gap: 6px; }
+        .opciones { align-items: flex-start; }
+        .grid-chk { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 14px; }
+        .btn-chico {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            color: #ddd;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 0.78rem;
+            cursor: pointer;
+        }
+        .btn-chico:hover { background: rgba(79, 172, 254, 0.25); }
+
+        /* ---------- Selector de pisos ---------- */
+        .floor-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            margin-bottom: 14px;
+        }
+        .btn-floor {
+            background: rgba(255, 255, 255, 0.07);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            color: #e0e0f0;
+            padding: 7px 12px;
+            border-radius: 8px;
+            font-size: 0.83rem;
+            cursor: pointer;
+            text-align: left;
+            transition: all 0.2s ease;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .btn-floor:hover { background: rgba(79, 172, 254, 0.2); border-color: #4facfe; }
+        .btn-floor.active {
+            background: #4facfe;
+            color: #0d1117;
+            font-weight: bold;
+            border-color: #4facfe;
+        }
+
+        /* ---------- Tarjeta de detalle ---------- */
+        .info-card {
+            background: rgba(255, 255, 255, 0.05);
+            border-left: 4px solid #4facfe;
+            padding: 10px 12px;
+            border-radius: 8px;
+        }
+        .info-card h3 { font-size: 0.92rem; margin-bottom: 4px; }
+        .info-card p { font-size: 0.8rem; color: #cccccc; margin-bottom: 3px; }
+        .badge {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 0.7rem;
+            font-weight: bold;
+            margin-top: 4px;
+        }
+        .badge-normal { background: #28a745; color: white; }
+        .badge-warning { background: #ffc107; color: #111; }
+        .badge-danger { background: #dc3545; color: white; }
+
+        /* ---------- Navegación / Ruta ---------- */
+        .route-controls {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            margin-bottom: 14px;
+        }
+        .route-select {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #ffffff;
+            padding: 7px 10px;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            width: 100%;
+            outline: none;
+        }
+        .buscador { position: relative; margin-bottom: 8px; }
+        .buscar-resultados {
+            position: absolute; left: 0; right: 0; top: 100%; z-index: 30; margin-top: 3px;
+            max-height: 260px; overflow-y: auto;
+            background: #161b26; border: 1px solid #2f384b; border-radius: 8px; padding: 3px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+        }
+        .buscar-item { display: flex; justify-content: space-between; gap: 8px; padding: 6px 9px; border-radius: 6px;
+            font-size: 0.78rem; color: #e6e9f0; cursor: pointer; }
+        .buscar-item small { color: #9aa4b8; white-space: nowrap; }
+        .buscar-item.activo, .buscar-item:hover { background: rgba(79,172,254,0.22); }
+        .buscar-vacio { padding: 8px 10px; font-size: 0.78rem; color: #9aa4b8; }
+        .buscar-estado { font-size: 0.7rem; color: #9aa4b8; margin-top: 4px; }
+        .route-select option {
+            background: #1a1d2d;
+            color: #ffffff;
+        }
+        .route-actions {
+            display: flex;
+            gap: 6px;
+        }
+        .route-step-card {
+            background: rgba(79, 172, 254, 0.12);
+            border-left: 4px solid #ffbe0b;
+            padding: 9px 11px;
+            border-radius: 8px;
+            font-size: 0.78rem;
+            color: #eee;
+            margin-top: 6px;
+            line-height: 1.45;
+        }
+
+        /* ---------- Panel compacto ---------- */
+        .floor-buttons { flex-direction: row !important; gap: 4px !important; margin: 10px 0 8px !important; }
+        .btn-floor { flex: 1; padding: 6px 0 !important; justify-content: center !important; text-align: center; font-size: 0.76rem !important; border-radius: 7px !important; }
+        .fila-vista { display: flex; gap: 6px; margin-bottom: 8px; }
+        .fila-vista .btn-cam { flex: 1; padding: 7px 4px; }
+        .fila-vista .btn-chico { padding: 4px 12px; font-size: 0.95rem; }
+        details.seccion { border-top: 1px solid rgba(255,255,255,0.1); padding: 8px 0 2px; margin-top: 6px; }
+        details.seccion > summary { cursor: pointer; list-style: none; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 1px; color: #4facfe; font-weight: 600; margin-bottom: 8px; user-select: none; }
+        details.seccion > summary::-webkit-details-marker { display: none; }
+        details.seccion > summary::before { content: '▸'; display: inline-block; width: 14px; transition: transform .15s; }
+        details.seccion[open] > summary::before { transform: rotate(90deg); }
+        details.seccion .grid-chk { font-size: 0.78rem; color: #ccc; margin-bottom: 10px; }
+        details.seccion .grid-chk label, details.seccion .opciones { cursor: pointer; display: flex; align-items: center; gap: 6px; }
+        .fila-slider { display: flex; justify-content: space-between; font-size: 0.74rem; color: #aaa; margin-bottom: 2px; }
+        .ruta-fila { display: grid; grid-template-columns: 42px 1fr; align-items: center; gap: 6px; margin-bottom: 5px; font-size: 0.74rem; color: #9aa4b8; }
+        .ruta-fila .route-select { min-width: 0; text-overflow: ellipsis; }
+        .info-card { margin-top: 10px; padding: 8px 10px !important; }
+        .info-card h3 { font-size: 0.88rem !important; margin-bottom: 2px !important; }
+        .info-card p { margin-bottom: 2px !important; }
+        .info-card p.vacio { color: #8a90a6; font-size: 0.76rem; margin: 0 !important; }
+        .route-step-card summary { cursor: pointer; color: #9fd0ff; margin-top: 4px; }
+    </style>
+    <style id="tema-utn">
+        /* Tema claro según el Manual de Identidad Visual UTN FRC: Azul #1538B8 / Celeste #40C5F2 / neutros */
+        @font-face { font-family: 'Barlow'; src: url('assets/fonts/Barlow-Regular.ttf'); font-weight: 400; font-display: swap; }
+        @font-face { font-family: 'Barlow'; src: url('assets/fonts/Barlow-Medium.ttf'); font-weight: 500; font-display: swap; }
+        @font-face { font-family: 'Barlow'; src: url('assets/fonts/Barlow-SemiBold.ttf'); font-weight: 600; font-display: swap; }
+        @font-face { font-family: 'Barlow'; src: url('assets/fonts/Barlow-Bold.ttf'); font-weight: 700; font-display: swap; }
+        @font-face { font-family: 'Noto Sans'; src: url('assets/fonts/NotoSans-Bold.ttf'); font-weight: 700; font-display: swap; }
+        * { font-family: 'Barlow', 'Segoe UI', sans-serif; }
+        body { background-color: #E7EEF8; color: #191919; }
+        #ui-container { background: rgba(250,250,250,0.95); border: 1px solid #E5E5E5; color: #191919;
+            box-shadow: 0 10px 30px rgba(11,41,134,0.16); }
+        h1 { color: #1538B8; font-family: 'Noto Sans', 'Barlow', sans-serif; }
+        p.subtitle, .ruta-fila, .fila-slider { color: #5B6475; }
+        .section-title, details.seccion > summary { color: #1538B8; }
+        details.seccion { border-top: 1px solid #E5E5E5; }
+        .btn-icono, .btn-cam, .btn-chico, .btn-floor { background: #fff; border: 1px solid #D9E5F4; color: #0B2986; }
+        .btn-icono:hover, .btn-cam:hover, .btn-chico:hover, .btn-floor:hover { background: #D9E5F4; border-color: #1538B8; }
+        .btn-cam.active, .btn-floor.active { background: #1538B8; color: #fff; border-color: #1538B8; }
+        .opciones, .grid-chk, details.seccion .grid-chk { color: #191919; }
+        .route-select { background: #fff; border: 1px solid #D9E5F4; color: #191919; }
+        .route-select:focus { border-color: #1538B8; box-shadow: 0 0 0 3px rgba(21,56,184,0.15); }
+        .route-select option { background: #fff; color: #191919; }
+        .route-select::placeholder { color: #6B7280; }
+        .buscar-resultados { background: #fff; border-color: #D9E5F4; box-shadow: 0 10px 28px rgba(11,41,134,0.18); }
+        .buscar-item { color: #191919; }
+        .buscar-item small, .buscar-vacio, .buscar-estado { color: #5B6475; }
+        .buscar-item.activo, .buscar-item:hover { background: #D9E5F4; }
+        .info-card { background: #fff; border: 1px solid #E5E5E5; border-left: 4px solid #1538B8; }
+        .info-card p { color: #333; }
+        .info-card p.vacio { color: #6B7280; }
+        .route-step-card { background: #E2F6F9; border-left-color: #40C5F2; color: #0A3F60; }
+        .route-step-card summary { color: #1538B8; }
+        .badge-normal { background: #6FA958; color: #191919; }
+        .badge-warning { background: #FF8E2C; color: #191919; }
+        .badge-danger { background: #D830A0; color: #fff; }
+        #btn-mostrar-panel { background: #fff; border-color: #D9E5F4; color: #1538B8; }
+        #minimapa-caja { background: rgba(250,250,250,0.95) !important; border-color: #E5E5E5 !important; box-shadow: 0 6px 20px rgba(11,41,134,0.16) !important; }
+        #minimapa-titulo { color: #5B6475 !important; }
+        #menu-sala { background: #fff !important; border-color: #D9E5F4 !important; color: #191919 !important; box-shadow: 0 8px 26px rgba(11,41,134,0.2) !important; }
+        #menu-sala-titulo { color: #5B6475 !important; border-bottom-color: #E5E5E5 !important; }
+        .menu-item:hover { background: #D9E5F4 !important; }
+        #controls-hint { position: fixed; left: 50%; bottom: 12px; transform: translateX(-50%); z-index: 5;
+            background: rgba(250,250,250,0.94); color: #0B2986; border: 1px solid #D9E5F4; border-radius: 999px;
+            padding: 6px 16px; font-size: 0.78rem; white-space: nowrap; max-width: calc(100vw - 32px);
+            overflow: hidden; text-overflow: ellipsis; }
+    </style>
+    <style id="tema-oscuro-utn">
+        /* Tema oscuro suave (por defecto): azul noche del manual, sin negros puros */
+        html.tema-oscuro body { background-color: #16213F; color: #E8EEFA; }
+        html.tema-oscuro #ui-container { background: rgba(14,22,48,0.94); border: 1px solid rgba(255,255,255,0.14); color: #E8EEFA; box-shadow: 0 10px 40px rgba(0,0,0,0.45); }
+        html.tema-oscuro h1 { color: #40C5F2; }
+        html.tema-oscuro p.subtitle, html.tema-oscuro .ruta-fila, html.tema-oscuro .fila-slider { color: #9FB0D0; }
+        html.tema-oscuro .section-title, html.tema-oscuro details.seccion > summary { color: #40C5F2; }
+        html.tema-oscuro details.seccion { border-top: 1px solid rgba(255,255,255,0.12); }
+        html.tema-oscuro .btn-icono, html.tema-oscuro .btn-cam, html.tema-oscuro .btn-chico, html.tema-oscuro .btn-floor { background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.16); color: #E8EEFA; }
+        html.tema-oscuro .btn-icono:hover, html.tema-oscuro .btn-cam:hover, html.tema-oscuro .btn-chico:hover, html.tema-oscuro .btn-floor:hover { background: rgba(64,197,242,0.2); border-color: #40C5F2; }
+        html.tema-oscuro .btn-cam.active, html.tema-oscuro .btn-floor.active { background: #40C5F2; color: #0A1A3F; border-color: #40C5F2; }
+        html.tema-oscuro .opciones, html.tema-oscuro .grid-chk, html.tema-oscuro details.seccion .grid-chk { color: #D5DEF0; }
+        html.tema-oscuro .route-select { background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.2); color: #fff; }
+        html.tema-oscuro .route-select:focus { border-color: #40C5F2; box-shadow: 0 0 0 3px rgba(64,197,242,0.2); }
+        html.tema-oscuro .route-select option { background: #16213F; color: #fff; }
+        html.tema-oscuro .route-select::placeholder { color: #8E9CBA; }
+        html.tema-oscuro .buscar-resultados { background: #101A38; border-color: #2B3C66; box-shadow: 0 10px 28px rgba(0,0,0,0.5); }
+        html.tema-oscuro .buscar-item { color: #E8EEFA; }
+        html.tema-oscuro .buscar-item small, html.tema-oscuro .buscar-vacio, html.tema-oscuro .buscar-estado { color: #9FB0D0; }
+        html.tema-oscuro .buscar-item.activo, html.tema-oscuro .buscar-item:hover { background: rgba(64,197,242,0.22); }
+        html.tema-oscuro .info-card { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-left: 4px solid #40C5F2; }
+        html.tema-oscuro .info-card p { color: #D5DEF0; }
+        html.tema-oscuro .info-card p.vacio { color: #8E9CBA; }
+        html.tema-oscuro .route-step-card { background: rgba(64,197,242,0.12); border-left-color: #FF8E2C; color: #E8EEFA; }
+        html.tema-oscuro .route-step-card summary { color: #7FD8F7; }
+        html.tema-oscuro #btn-mostrar-panel { background: rgba(14,22,48,0.94); border-color: rgba(255,255,255,0.2); color: #40C5F2; }
+        html.tema-oscuro #minimapa-caja { background: rgba(14,22,48,0.92) !important; border-color: #2B3C66 !important; box-shadow: 0 6px 20px rgba(0,0,0,0.4) !important; }
+        html.tema-oscuro #minimapa-titulo { color: #9FB0D0 !important; }
+        html.tema-oscuro #menu-sala { background: #101A38 !important; border-color: #2B3C66 !important; color: #E8EEFA !important; box-shadow: 0 8px 26px rgba(0,0,0,0.5) !important; }
+        html.tema-oscuro #menu-sala-titulo { color: #9FB0D0 !important; border-bottom-color: #2B3C66 !important; }
+        html.tema-oscuro .menu-item:hover { background: rgba(64,197,242,0.22) !important; }
+        html.tema-oscuro #controls-hint { background: rgba(14,22,48,0.9); color: #D5DEF0; border-color: #2B3C66; }
+    </style>
+    <!-- Importmap para Three.js -->
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+                "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+            }
+        }
+    </script>
+</head>
+<body>
+
+    <button id="btn-mostrar-panel">☰ Panel</button>
+
+    <div id="ui-container">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+            <span style="font-size:0.65rem; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; background:rgba(64,197,242,0.18); color:#40C5F2; padding:2px 8px; border-radius:999px; border:1px solid rgba(64,197,242,0.35);">🧠 Template Base · Core 3D</span>
+            <a href="index.html" style="font-size:0.72rem; color:#9FB0D0; text-decoration:none; font-weight:600;" title="Volver al Hub de Módulos">🏠 Hub</a>
+        </div>
+        <div class="panel-header">
+            <h1>🏢 Edificio Possetto</h1>
+            <span style="display:flex; gap:6px;"><button class="btn-icono" id="btn-tema" title="Cambiar de tema">☀️</button>
+            <button class="btn-icono" id="btn-ocultar-panel" title="Ocultar panel">◀</button></span>
+        </div>
+
+        <!-- Piso -->
+        <div class="floor-buttons" role="group" aria-label="Piso">
+            <button class="btn-floor active" data-floor="all" title="Edificio completo">Todo</button>
+            <button class="btn-floor" data-floor="3p" title="3° Piso">3°</button>
+            <button class="btn-floor" data-floor="2p" title="2° Piso">2°</button>
+            <button class="btn-floor" data-floor="1p" title="1° Piso">1°</button>
+            <button class="btn-floor" data-floor="pb" title="Planta Baja">PB</button>
+            <button class="btn-floor" data-floor="subsuelo" title="Subsuelo">Sub.</button>
+        </div>
+
+        <!-- Buscar sala -->
+        <div class="buscador">
+            <input id="buscar-sala" type="search" class="route-select" autocomplete="off" spellcheck="false"
+                   placeholder="🔎 Buscar sala, número o tipo (ej. 913, baños, lab)">
+            <div id="buscar-resultados" class="buscar-resultados" style="display:none;"></div>
+            <div id="buscar-estado" class="buscar-estado" style="display:none;"></div>
+        </div>
+
+        <!-- Vista -->
+        <div class="fila-vista">
+            <button class="btn-cam active" id="btn-cam-3d">🎥 3D</button>
+            <button class="btn-cam" id="btn-cam-plano">🗺️ Planta</button>
+            <button class="btn-cam active" id="btn-mouse-libre" title="Mover la cámara simplemente moviendo el mouse sin mantener clic (atajo: Espacio)">🖱️ Mouse libre</button>
+            <button class="btn-chico" id="btn-centrar" title="Centrar la vista">🎯</button>
+        </div>
+
+        <!-- Controles rápidos de Contexto del Campus -->
+        <div class="fila-vista" style="margin-bottom: 6px;">
+            <button class="btn-cam active" id="btn-toggle-entorno" title="Mostrar o sacar todo el contexto exterior del campus" style="font-size:0.75rem; padding:6px 6px;">🌳 Sacar contexto</button>
+            <button class="btn-cam active" id="btn-toggle-vecinos-trans" title="Alternar edificios vecinos traslúcidos o sólidos" style="font-size:0.75rem; padding:6px 6px;">🏛️ Vecinos traslúcidos</button>
+        </div>
+
+        <!-- Capas y cortes (plegado) -->
+        <details class="seccion">
+            <summary>Capas y cortes</summary>
+            <div class="grid-chk">
+                <label><input type="checkbox" id="chk-salas" checked> Colorear salas</label>
+                <label><input type="checkbox" id="chk-nombres" checked> Nombres</label>
+                <label style="display:none;"><input type="checkbox" id="chk-tickets"> Marcadores de tickets</label>
+                <label title="Mostrar o sacar todo el contexto del campus (patio, calle, árboles y edificios vecinos)"><input type="checkbox" id="chk-entorno" checked> Todo el contexto</label>
+                <label title="Hacer traslúcidos los edificios vecinos (Central, Inchaurrondo, Salcedo, Malvinas) y despejar la cámara al mirar de frente"><input type="checkbox" id="chk-vecinos-trans" checked> Vecinos traslúcidos</label>
+                <label><input type="checkbox" id="chk-separar"> Separar pisos</label>
+                <label><input type="checkbox" id="chk-plano"> Plano original</label>
+                <label><input type="checkbox" id="chk-paredes"> Paredes traslúcidas</label>
+                <label><input type="checkbox" id="chk-pisos"> Pisos traslúcidos</label>
+            </div>
+            <label class="fila-slider">
+                <span>Altura de paredes</span><span id="lbl-corte">completas</span>
+            </label>
+            <input type="range" id="rng-corte" min="30" max="100" value="100" style="width:100%;">
+            <label class="opciones" style="margin:6px 0 0;"><input type="checkbox" id="chk-auto"> Bajar las paredes de frente</label>
+        </details>
+
+        <!-- Ruta -->
+        <details class="seccion" open>
+            <summary>Ruta</summary>
+            <div class="ruta-fila"><span>Desde</span><select id="select-origen" class="route-select"></select></div>
+            <div class="ruta-fila"><span>Hasta</span><select id="select-destino" class="route-select"></select></div>
+            <div class="ruta-fila"><span>Por</span><select id="sel-medio" class="route-select">
+                <option value="escalera">Escalera</option>
+                <option value="ascensor">Ascensor (accesible)</option>
+            </select></div>
+            <div class="route-actions" style="margin-top:6px;">
+                <button class="btn-cam" id="btn-calcular-ruta" style="flex:1;">🚩 Trazar</button>
+                <button class="btn-chico" id="btn-limpiar-ruta" title="Quitar la ruta">✖</button>
+            </div>
+            <div class="route-actions" style="margin-top:6px;">
+                <button class="btn-cam" id="btn-recorrer" style="flex:1;">🚶 Recorrer</button>
+                <select id="sel-cam-ruta" class="route-select" style="flex:1; margin:0;">
+                    <option value="interna">Vista interna</option>
+                    <option value="atras">Desde atrás</option>
+                    <option value="ojos">Primera persona</option>
+                </select>
+            </div>
+            <div class="route-actions" style="margin-top:6px;">
+                <button class="btn-cam" id="btn-interna" style="flex:1;" title="Caminar por dentro del edificio con las flechas del teclado (atajo: I)">🚪 Vista interna</button>
+            </div>
+            <div id="route-info" class="route-step-card" style="display: none;"></div>
+        </details>
+
+        <!-- Detalle de la sala elegida -->
+        <div id="selected-info" class="info-card">
+            <p class="vacio">Tocá cualquier sala para inspeccionar los datos espaciales del Template Base (`espacios_base.json`).</p>
+        </div>
+    </div>
+
+    <div id="minimapa-caja" style="position:fixed; right:16px; bottom:48px; z-index:5; background:rgba(13,17,23,0.85); border:1px solid #2a3140; border-radius:10px; padding:6px; box-shadow:0 4px 18px rgba(0,0,0,.4);">
+        <div id="minimapa-titulo" style="font-size:0.7rem; color:#9aa4b8; margin:0 2px 4px;">Planta Baja</div>
+        <canvas id="minimapa" width="260" height="210" style="display:block; border-radius:6px; cursor:crosshair;"></canvas>
+    </div>
+    <div id="menu-sala" style="display:none; position:fixed; z-index:20; min-width:180px; background:#161b26; border:1px solid #2f384b; border-radius:8px; padding:4px; box-shadow:0 6px 22px rgba(0,0,0,.5); font-size:0.82rem; color:#e6e9f0;">
+        <div id="menu-sala-titulo" style="padding:6px 10px; color:#9aa4b8; font-size:0.74rem; border-bottom:1px solid #2a3140; margin-bottom:3px;"></div>
+        <div class="menu-item" data-accion="ir">🎥 Ir a esta sala</div>
+        <div class="menu-item" data-accion="origen">🟢 Origen de la ruta</div>
+        <div class="menu-item" data-accion="destino">🏁 Destino de la ruta</div>
+    </div>
+    <style>.menu-item { padding:7px 10px; border-radius:5px; cursor:pointer; } .menu-item:hover { background:rgba(79,172,254,0.22); }</style>
+    <div class="controls-hint" id="controls-hint"></div>
+
+    <div id="canvas-container"></div>
+
+    <script type="module">import("./core/js/script.js?t=" + Date.now());</script>
+
+</body>
+</html>

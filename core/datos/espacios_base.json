@@ -1,0 +1,981 @@
+{
+  "metadata": {
+    "proyecto": "Core Base 3D - Edificio Ing. Possetto",
+    "institucion": "Universidad Tecnológica Nacional - Facultad Regional Córdoba (UTN FRC)",
+    "version": "2.0.0",
+    "pisos": [
+      "subsuelo",
+      "pb",
+      "1p",
+      "2p",
+      "3p"
+    ],
+    "total_salas": 54,
+    "total_laboratorios": 12,
+    "total_maquinas_laboratorios": 378,
+    "descripcion": "Catálogo espacial neutro de salas, dimensiones métricas y capacidad física instalada"
+  },
+  "salas": [
+    {
+      "id": "s_fisica_1",
+      "piso": "subsuelo",
+      "nombre": "Laboratorio de Física 1 (S-01)",
+      "tipo": "Laboratorio",
+      "superficie_m2": 86.5,
+      "rect": [
+        48,
+        152,
+        432,
+        492
+      ],
+      "maquinas": 0,
+      "capacidad_puestos": 30,
+      "mobiliario": {
+        "distribucion": "Mesadas de óptica y electromagnetismo",
+        "instrumental": "Osciloscopios, fuentes de tensión, bancos ópticos"
+      }
+    },
+    {
+      "id": "s_local_tec",
+      "piso": "subsuelo",
+      "nombre": "Local Técnico Subsuelo",
+      "tipo": "Servicio",
+      "superficie_m2": 22.0,
+      "rect": [
+        438,
+        152,
+        572,
+        408
+      ],
+      "maquinas": 0,
+      "mobiliario": {
+        "distribucion": "Tableros seccionales de bombas y fuerza motriz"
+      }
+    },
+    {
+      "id": "s_fisica_2",
+      "piso": "subsuelo",
+      "nombre": "Laboratorio de Física 2 (S-02)",
+      "tipo": "Laboratorio",
+      "superficie_m2": 142.0,
+      "rects": [
+        [
+          692,
+          152,
+          1212,
+          430
+        ],
+        [
+          805,
+          430,
+          1212,
+          708
+        ]
+      ],
+      "maquinas": 0,
+      "capacidad_puestos": 45,
+      "mobiliario": {
+        "distribucion": "Mesadas centrales de mecánica y estática con puerta doble"
+      }
+    },
+    {
+      "id": "s_hall",
+      "piso": "subsuelo",
+      "nombre": "Hall Subsuelo",
+      "tipo": "Hall",
+      "superficie_m2": 58.0,
+      "rect": [
+        452,
+        438,
+        798,
+        712
+      ]
+    },
+    {
+      "id": "s_fisica_3",
+      "piso": "subsuelo",
+      "nombre": "Laboratorio de Física 3 (S-03)",
+      "tipo": "Laboratorio",
+      "superficie_m2": 155.0,
+      "rect": [
+        48,
+        502,
+        442,
+        1158
+      ],
+      "maquinas": 0,
+      "capacidad_puestos": 50,
+      "mobiliario": {
+        "distribucion": "Laboratorio mayor de física experimental con puerta doble"
+      }
+    },
+    {
+      "id": "s_escalera",
+      "piso": "subsuelo",
+      "nombre": "Escalera Subsuelo",
+      "tipo": "Escalera",
+      "superficie_m2": 18.0,
+      "rect": [
+        458,
+        722,
+        682,
+        998
+      ]
+    },
+    {
+      "id": "s_ascensor",
+      "piso": "subsuelo",
+      "nombre": "Ascensor Subsuelo",
+      "tipo": "Ascensor",
+      "superficie_m2": 4.5,
+      "rect": [
+        582,
+        306,
+        688,
+        430
+      ]
+    },
+    {
+      "id": "s_taller",
+      "piso": "subsuelo",
+      "nombre": "Taller de Física (S-04)",
+      "tipo": "Taller",
+      "superficie_m2": 98.0,
+      "rects": [
+        [
+          692,
+          722,
+          1212,
+          1002
+        ],
+        [
+          830,
+          1002,
+          1212,
+          1150
+        ]
+      ],
+      "maquinas": 0,
+      "mobiliario": {
+        "distribucion": "Bancos de trabajo, tornos, fresas y calibración de instrumentos"
+      }
+    },
+    {
+      "id": "s_deposito",
+      "piso": "subsuelo",
+      "nombre": "Depósito Subsuelo",
+      "tipo": "Servicio",
+      "superficie_m2": 32.0,
+      "rect": [
+        452,
+        1012,
+        818,
+        1150
+      ]
+    },
+    {
+      "id": "pb_fisica_norte",
+      "piso": "pb",
+      "nombre": "Departamento de Física - Norte (28.65 m²)",
+      "tipo": "Oficina",
+      "superficie_m2": 28.65,
+      "rect": [
+        162,
+        168,
+        528,
+        408
+      ],
+      "maquinas": 3,
+      "mobiliario": {
+        "distribucion": "Dirección y secretaría del Departamento de Física con puerta doble PB-1"
+      }
+    },
+    {
+      "id": "pb_san_1",
+      "piso": "pb",
+      "nombre": "Sanitario PB (7.05 m²)",
+      "tipo": "Sanitario",
+      "superficie_m2": 7.05,
+      "rect": [
+        162,
+        422,
+        352,
+        535
+      ]
+    },
+    {
+      "id": "pb_san_2",
+      "piso": "pb",
+      "nombre": "Sanitario PB (8.05 m²)",
+      "tipo": "Sanitario",
+      "superficie_m2": 8.05,
+      "rect": [
+        162,
+        548,
+        412,
+        680
+      ]
+    },
+    {
+      "id": "pb_hall",
+      "piso": "pb",
+      "nombre": "Hall de Ingreso (226.70 m²)",
+      "tipo": "Hall",
+      "superficie_m2": 226.7,
+      "rect": [
+        420,
+        412,
+        935,
+        685
+      ],
+      "mobiliario": {
+        "seguridad": "Matafuegos IRAM y señalética direccional",
+        "cartelera": "Cartelera mural con afiches universitarios"
+      }
+    },
+    {
+      "id": "pb_astid",
+      "piso": "pb",
+      "nombre": "Área ASTID (Servicios TID)",
+      "tipo": "Oficina",
+      "superficie_m2": 64.0,
+      "rects": [
+        [
+          942,
+          262,
+          1282,
+          566
+        ],
+        [
+          996,
+          566,
+          1282,
+          620
+        ]
+      ],
+      "maquinas": 8,
+      "mobiliario": {
+        "distribucion": "Área de soporte técnico, mesa de ayuda, servidores y atención docente"
+      }
+    },
+    {
+      "id": "pb_entrada",
+      "piso": "pb",
+      "nombre": "Entrada ASTID / RRII",
+      "tipo": "Hall",
+      "superficie_m2": 8.5,
+      "rect": [
+        936,
+        574,
+        996,
+        678
+      ]
+    },
+    {
+      "id": "pb_rrii",
+      "piso": "pb",
+      "nombre": "Relaciones Internacionales (RRII)",
+      "tipo": "Oficina",
+      "superficie_m2": 58.0,
+      "rects": [
+        [
+          942,
+          686,
+          1282,
+          1045
+        ],
+        [
+          996,
+          632,
+          1282,
+          686
+        ]
+      ],
+      "maquinas": 5,
+      "mobiliario": {
+        "distribucion": "Atención a convenios internacionales, becas y movilidad estudiantil"
+      }
+    },
+    {
+      "id": "pb_fisica_sur",
+      "piso": "pb",
+      "nombre": "Dirección Área Física [900] (57.10 m²)",
+      "tipo": "Oficina",
+      "superficie_m2": 57.1,
+      "rect": [
+        162,
+        692,
+        552,
+        1168
+      ],
+      "maquinas": 4,
+      "mobiliario": {
+        "distribucion": "Oficinas docentes y dirección con puerta doble maciza lustrada"
+      }
+    },
+    {
+      "id": "pb_ascensor",
+      "piso": "pb",
+      "nombre": "Ascensor PB",
+      "tipo": "Ascensor",
+      "superficie_m2": 4.5,
+      "rect": [
+        694,
+        310,
+        790,
+        412
+      ]
+    },
+    {
+      "id": "pb_escalera",
+      "piso": "pb",
+      "nombre": "Escalera principal PB",
+      "tipo": "Escalera",
+      "superficie_m2": 18.2,
+      "rect": [
+        568,
+        692,
+        790,
+        1028
+      ]
+    },
+    {
+      "id": "pb_san_disc",
+      "piso": "pb",
+      "nombre": "Sanitario Accesible PB (4.20 m²)",
+      "tipo": "Sanitario",
+      "superficie_m2": 4.2,
+      "rect": [
+        798,
+        745,
+        905,
+        880
+      ]
+    },
+    {
+      "id": "pb_esc_emerg",
+      "piso": "pb",
+      "nombre": "Escalera de Emergencia (11.35 m²)",
+      "tipo": "Escalera",
+      "superficie_m2": 11.35,
+      "rect": [
+        568,
+        1035,
+        908,
+        1140
+      ]
+    },
+    {
+      "id": "913",
+      "piso": "1p",
+      "nombre": "Lab. Informática 913 (Aula 913)",
+      "tipo": "Laboratorio",
+      "superficie_m2": 67.2,
+      "rect": [
+        160,
+        80,
+        540,
+        478
+      ],
+      "maquinas": 21,
+      "capacidad_puestos": 21,
+      "mobiliario": {
+        "distribucion": "3 filas por lado pegadas a la pared (4+4+4 ventana Norte y 3+3+3 puerta Sur)",
+        "repisa_gabinete": "Repisa continua suspendida de punta a punta unida a los bancos",
+        "tarima": false,
+        "proyector": "Proyector HDMI cenital",
+        "pizarron": "Pizarrón blanco acrílico 2.85 m con marco metálico",
+        "climatizacion": "Equipo Split frío/calor 6000 Fg"
+      }
+    },
+    {
+      "id": "912",
+      "piso": "1p",
+      "nombre": "Lab. Informática 912 (Aula 912)",
+      "tipo": "Laboratorio",
+      "superficie_m2": 68.5,
+      "rect": [
+        925,
+        80,
+        1315,
+        468
+      ],
+      "maquinas": 21,
+      "capacidad_puestos": 21,
+      "mobiliario": {
+        "distribucion": "3 filas por lado pegadas a la pared (4+4+4 ventana Norte y 3+3+3 puerta Sur)",
+        "repisa_gabinete": "Repisa continua suspendida de punta a punta unida a los bancos",
+        "tarima": false,
+        "proyector": "Proyector HDMI cenital",
+        "pizarron": "Pizarrón blanco acrílico 2.85 m con marco metálico",
+        "climatizacion": "Equipo Split frío/calor 6000 Fg"
+      }
+    },
+    {
+      "id": "914",
+      "piso": "1p",
+      "nombre": "Lab. Informática 914 (Aula 914)",
+      "tipo": "Laboratorio",
+      "superficie_m2": 83.2,
+      "rect": [
+        160,
+        595,
+        550,
+        1072
+      ],
+      "maquinas": 28,
+      "capacidad_puestos": 28,
+      "mobiliario": {
+        "distribucion": "7 bancos pegados a pared (4×4 lado ventana Sur y 3×4 lado puerta Norte) + escritorio docente adosado",
+        "repisa_gabinete": "Repisa continua suspendida de punta a punta unida a los bancos",
+        "tarima": false,
+        "proyector": "Proyector digital colgante sobre eje de pasillo",
+        "pizarron": "Pizarrón blanco acrílico 3.10 m con portaborrador de aluminio",
+        "climatizacion": "2 equipos Split frío/calor 4500 Fg",
+        "senaletica": "Cartel acrílico LED verde SALIDA frente a puerta doble"
+      }
+    },
+    {
+      "id": "910",
+      "piso": "1p",
+      "nombre": "Lab. Informática 910 (Aula 910)",
+      "tipo": "Laboratorio",
+      "superficie_m2": 168.0,
+      "rect": [
+        925,
+        595,
+        1712,
+        1072
+      ],
+      "maquinas": 56,
+      "capacidad_puestos": 56,
+      "mobiliario": {
+        "distribucion": "7 filas × 8 máquinas (4 de cada lado del pasillo central pegadas a pared Norte y Sur)",
+        "repisa_gabinete": "Repisas continuas unidas a los bancos en los 14 mesones",
+        "tarima": true,
+        "detalle_tarima": "Tarima docente trapezoidal en madera parquet con escritorio docente y 2 sillas",
+        "proyector": "Proyector digital cenital de alta potencia HDMI",
+        "pizarron": "Pizarrón verde central de 3.80 m con marco de aluminio",
+        "climatizacion": "4 equipos Split frío/calor 6000 Fg"
+      }
+    },
+    {
+      "id": "911",
+      "piso": "1p",
+      "nombre": "Gabinete de Consulta 911",
+      "tipo": "Gabinete",
+      "superficie_m2": 18.5,
+      "rect": [
+        1092,
+        478,
+        1315,
+        582
+      ],
+      "maquinas": 2,
+      "capacidad_puestos": 4,
+      "mobiliario": {
+        "distribucion": "2 puestos docentes de consulta y atención a alumnos",
+        "pizarron": "Pizarrón acrílico mural 1.50 m",
+        "climatizacion": "1 Split frío/calor 3000 Fg"
+      }
+    },
+    {
+      "id": "915",
+      "piso": "1p",
+      "nombre": "Gabinete de Consulta 915",
+      "tipo": "Gabinete",
+      "superficie_m2": 21.0,
+      "rect": [
+        562,
+        655,
+        682,
+        928
+      ],
+      "maquinas": 2,
+      "capacidad_puestos": 4,
+      "mobiliario": {
+        "distribucion": "Puestos de consulta docente con salida al Balcón cubierto",
+        "pizarron": "Pizarrón acrílico mural 1.50 m",
+        "climatizacion": "1 Split frío/calor 3000 Fg"
+      }
+    },
+    {
+      "id": "tec1",
+      "piso": "1p",
+      "nombre": "Cuarto Técnico 1° Piso",
+      "tipo": "Servicio",
+      "superficie_m2": 14.2,
+      "rect": [
+        548,
+        80,
+        684,
+        350
+      ],
+      "maquinas": 0,
+      "mobiliario": {
+        "distribucion": "Tableros de distribución eléctrica y racks de comunicaciones del piso"
+      }
+    },
+    {
+      "id": "san_h_1",
+      "piso": "1p",
+      "nombre": "Sanitario Hombres 1° Piso",
+      "tipo": "Sanitario",
+      "superficie_m2": 12.8,
+      "rect": [
+        806,
+        80,
+        908,
+        300
+      ]
+    },
+    {
+      "id": "hall_1",
+      "piso": "1p",
+      "nombre": "Hall 1° Piso",
+      "tipo": "Hall",
+      "superficie_m2": 38.0,
+      "rect": [
+        630,
+        365,
+        918,
+        588
+      ]
+    },
+    {
+      "id": "asc_1",
+      "piso": "1p",
+      "nombre": "Ascensor 1° Piso",
+      "tipo": "Ascensor",
+      "superficie_m2": 4.5,
+      "rect": [
+        698,
+        236,
+        786,
+        354
+      ],
+      "capacidad": "8 personas / 630 kg"
+    },
+    {
+      "id": "esc_1",
+      "piso": "1p",
+      "nombre": "Escalera principal 1° Piso",
+      "tipo": "Escalera",
+      "superficie_m2": 18.2,
+      "rect": [
+        690,
+        648,
+        908,
+        928
+      ]
+    },
+    {
+      "id": "923",
+      "piso": "2p",
+      "nombre": "Lab. Informática 923 (Aula 923)",
+      "tipo": "Laboratorio",
+      "superficie_m2": 67.2,
+      "rect": [
+        160,
+        80,
+        540,
+        478
+      ],
+      "maquinas": 21,
+      "capacidad_puestos": 21,
+      "mobiliario": {
+        "distribucion": "3 filas por lado pegadas a la pared (4+4+4 ventana Norte y 3+3+3 puerta Sur)",
+        "repisa_gabinete": "Repisa continua suspendida de punta a punta unida a los bancos",
+        "tarima": false,
+        "proyector": "Proyector HDMI cenital",
+        "pizarron": "Pizarrón blanco acrílico 2.85 m con marco metálico",
+        "climatizacion": "Equipo Split frío/calor 6000 Fg"
+      }
+    },
+    {
+      "id": "922",
+      "piso": "2p",
+      "nombre": "Lab. Informática 922 (Aula 922)",
+      "tipo": "Laboratorio",
+      "superficie_m2": 68.5,
+      "rect": [
+        925,
+        80,
+        1315,
+        468
+      ],
+      "maquinas": 21,
+      "capacidad_puestos": 21,
+      "mobiliario": {
+        "distribucion": "3 filas por lado pegadas a la pared (4+4+4 ventana Norte y 3+3+3 puerta Sur)",
+        "repisa_gabinete": "Repisa continua suspendida de punta a punta unida a los bancos",
+        "tarima": false,
+        "proyector": "Proyector HDMI cenital",
+        "pizarron": "Pizarrón blanco acrílico 2.85 m con marco metálico",
+        "climatizacion": "Equipo Split frío/calor 6000 Fg"
+      }
+    },
+    {
+      "id": "924",
+      "piso": "2p",
+      "nombre": "Lab. Informática 924 (Aula 924)",
+      "tipo": "Laboratorio",
+      "superficie_m2": 83.2,
+      "rect": [
+        160,
+        595,
+        550,
+        1072
+      ],
+      "maquinas": 28,
+      "capacidad_puestos": 28,
+      "mobiliario": {
+        "distribucion": "7 bancos pegados a pared (4×4 lado ventana Sur y 3×4 lado puerta Norte) + escritorio docente adosado",
+        "repisa_gabinete": "Repisa continua suspendida de punta a punta unida a los bancos",
+        "tarima": false,
+        "proyector": "Proyector digital colgante sobre eje de pasillo",
+        "pizarron": "Pizarrón blanco acrílico 3.10 m con portaborrador de aluminio",
+        "climatizacion": "2 equipos Split frío/calor 4500 Fg",
+        "senaletica": "Cartel acrílico LED verde SALIDA frente a puerta doble"
+      }
+    },
+    {
+      "id": "920",
+      "piso": "2p",
+      "nombre": "Lab. Informática 920 (Aula 920)",
+      "tipo": "Laboratorio",
+      "superficie_m2": 168.0,
+      "rect": [
+        925,
+        595,
+        1712,
+        1072
+      ],
+      "maquinas": 56,
+      "capacidad_puestos": 56,
+      "mobiliario": {
+        "distribucion": "7 filas × 8 máquinas (4 de cada lado del pasillo central pegadas a pared Norte y Sur)",
+        "repisa_gabinete": "Repisas continuas unidas a los bancos en los 14 mesones",
+        "tarima": true,
+        "detalle_tarima": "Tarima docente trapezoidal en madera parquet con escritorio docente y 2 sillas",
+        "proyector": "Proyector digital cenital de alta potencia HDMI",
+        "pizarron": "Pizarrón verde central de 3.80 m con marco de aluminio",
+        "climatizacion": "4 equipos Split frío/calor 6000 Fg"
+      }
+    },
+    {
+      "id": "921",
+      "piso": "2p",
+      "nombre": "Gabinete de Consulta 921",
+      "tipo": "Gabinete",
+      "superficie_m2": 18.5,
+      "rect": [
+        1092,
+        478,
+        1315,
+        582
+      ],
+      "maquinas": 2,
+      "capacidad_puestos": 4,
+      "mobiliario": {
+        "distribucion": "2 puestos docentes de consulta y atención a alumnos",
+        "pizarron": "Pizarrón acrílico mural 1.50 m",
+        "climatizacion": "1 Split frío/calor 3000 Fg"
+      }
+    },
+    {
+      "id": "925",
+      "piso": "2p",
+      "nombre": "Gabinete de Consulta 925",
+      "tipo": "Gabinete",
+      "superficie_m2": 21.0,
+      "rect": [
+        562,
+        655,
+        682,
+        928
+      ],
+      "maquinas": 2,
+      "capacidad_puestos": 4,
+      "mobiliario": {
+        "distribucion": "Puestos de consulta docente con salida al Balcón cubierto",
+        "pizarron": "Pizarrón acrílico mural 1.50 m",
+        "climatizacion": "1 Split frío/calor 3000 Fg"
+      }
+    },
+    {
+      "id": "tec2",
+      "piso": "2p",
+      "nombre": "Cuarto Técnico 2° Piso",
+      "tipo": "Servicio",
+      "superficie_m2": 14.2,
+      "rect": [
+        548,
+        80,
+        684,
+        350
+      ],
+      "maquinas": 0,
+      "mobiliario": {
+        "distribucion": "Tableros de distribución eléctrica y racks de comunicaciones del piso"
+      }
+    },
+    {
+      "id": "san_h_2",
+      "piso": "2p",
+      "nombre": "Sanitario Hombres 2° Piso",
+      "tipo": "Sanitario",
+      "superficie_m2": 12.8,
+      "rect": [
+        806,
+        80,
+        908,
+        300
+      ]
+    },
+    {
+      "id": "hall_2",
+      "piso": "2p",
+      "nombre": "Hall 2° Piso",
+      "tipo": "Hall",
+      "superficie_m2": 38.0,
+      "rect": [
+        630,
+        365,
+        918,
+        588
+      ]
+    },
+    {
+      "id": "asc_2",
+      "piso": "2p",
+      "nombre": "Ascensor 2° Piso",
+      "tipo": "Ascensor",
+      "superficie_m2": 4.5,
+      "rect": [
+        698,
+        236,
+        786,
+        354
+      ],
+      "capacidad": "8 personas / 630 kg"
+    },
+    {
+      "id": "esc_2",
+      "piso": "2p",
+      "nombre": "Escalera principal 2° Piso",
+      "tipo": "Escalera",
+      "superficie_m2": 18.2,
+      "rect": [
+        690,
+        648,
+        908,
+        928
+      ]
+    },
+    {
+      "id": "933",
+      "piso": "3p",
+      "nombre": "Lab. Informática 933 (Aula 933)",
+      "tipo": "Laboratorio",
+      "superficie_m2": 67.2,
+      "rect": [
+        160,
+        80,
+        540,
+        478
+      ],
+      "maquinas": 21,
+      "capacidad_puestos": 21,
+      "mobiliario": {
+        "distribucion": "3 filas por lado pegadas a la pared (4+4+4 ventana Norte y 3+3+3 puerta Sur)",
+        "repisa_gabinete": "Repisa continua suspendida de punta a punta unida a los bancos",
+        "tarima": false,
+        "proyector": "Proyector HDMI cenital",
+        "pizarron": "Pizarrón blanco acrílico 2.85 m con marco metálico",
+        "climatizacion": "Equipo Split frío/calor 6000 Fg"
+      }
+    },
+    {
+      "id": "932",
+      "piso": "3p",
+      "nombre": "Lab. Informática 932 (Aula 932)",
+      "tipo": "Laboratorio",
+      "superficie_m2": 68.5,
+      "rect": [
+        925,
+        80,
+        1315,
+        468
+      ],
+      "maquinas": 21,
+      "capacidad_puestos": 21,
+      "mobiliario": {
+        "distribucion": "3 filas por lado pegadas a la pared (4+4+4 ventana Norte y 3+3+3 puerta Sur)",
+        "repisa_gabinete": "Repisa continua suspendida de punta a punta unida a los bancos",
+        "tarima": false,
+        "proyector": "Proyector HDMI cenital",
+        "pizarron": "Pizarrón blanco acrílico 2.85 m con marco metálico",
+        "climatizacion": "Equipo Split frío/calor 6000 Fg"
+      }
+    },
+    {
+      "id": "934",
+      "piso": "3p",
+      "nombre": "Lab. Informática 934 (Aula 934)",
+      "tipo": "Laboratorio",
+      "superficie_m2": 83.2,
+      "rect": [
+        160,
+        595,
+        550,
+        1072
+      ],
+      "maquinas": 28,
+      "capacidad_puestos": 28,
+      "mobiliario": {
+        "distribucion": "7 bancos pegados a pared (4×4 lado ventana Sur y 3×4 lado puerta Norte) + escritorio docente adosado",
+        "repisa_gabinete": "Repisa continua suspendida de punta a punta unida a los bancos",
+        "tarima": false,
+        "proyector": "Proyector digital colgante sobre eje de pasillo",
+        "pizarron": "Pizarrón blanco acrílico 3.10 m con portaborrador de aluminio",
+        "climatizacion": "2 equipos Split frío/calor 4500 Fg",
+        "senaletica": "Cartel acrílico LED verde SALIDA frente a puerta doble"
+      }
+    },
+    {
+      "id": "930",
+      "piso": "3p",
+      "nombre": "Lab. Informática 930 (Aula 930)",
+      "tipo": "Laboratorio",
+      "superficie_m2": 168.0,
+      "rect": [
+        925,
+        595,
+        1712,
+        1072
+      ],
+      "maquinas": 56,
+      "capacidad_puestos": 56,
+      "mobiliario": {
+        "distribucion": "7 filas × 8 máquinas (4 de cada lado del pasillo central pegadas a pared Norte y Sur)",
+        "repisa_gabinete": "Repisas continuas unidas a los bancos en los 14 mesones",
+        "tarima": true,
+        "detalle_tarima": "Tarima docente trapezoidal en madera parquet con escritorio docente y 2 sillas",
+        "proyector": "Proyector digital cenital de alta potencia HDMI",
+        "pizarron": "Pizarrón verde central de 3.80 m con marco de aluminio",
+        "climatizacion": "4 equipos Split frío/calor 6000 Fg"
+      }
+    },
+    {
+      "id": "931",
+      "piso": "3p",
+      "nombre": "Gabinete de Consulta 931",
+      "tipo": "Gabinete",
+      "superficie_m2": 18.5,
+      "rect": [
+        1092,
+        478,
+        1315,
+        582
+      ],
+      "maquinas": 2,
+      "capacidad_puestos": 4,
+      "mobiliario": {
+        "distribucion": "2 puestos docentes de consulta y atención a alumnos",
+        "pizarron": "Pizarrón acrílico mural 1.50 m",
+        "climatizacion": "1 Split frío/calor 3000 Fg"
+      }
+    },
+    {
+      "id": "935",
+      "piso": "3p",
+      "nombre": "Gabinete de Consulta 935",
+      "tipo": "Gabinete",
+      "superficie_m2": 21.0,
+      "rect": [
+        562,
+        655,
+        682,
+        928
+      ],
+      "maquinas": 2,
+      "capacidad_puestos": 4,
+      "mobiliario": {
+        "distribucion": "Puestos de consulta docente con salida al Balcón cubierto",
+        "pizarron": "Pizarrón acrílico mural 1.50 m",
+        "climatizacion": "1 Split frío/calor 3000 Fg"
+      }
+    },
+    {
+      "id": "tec3",
+      "piso": "3p",
+      "nombre": "Cuarto Técnico 3° Piso",
+      "tipo": "Servicio",
+      "superficie_m2": 14.2,
+      "rect": [
+        548,
+        80,
+        684,
+        350
+      ],
+      "maquinas": 0,
+      "mobiliario": {
+        "distribucion": "Tableros de distribución eléctrica y racks de comunicaciones del piso"
+      }
+    },
+    {
+      "id": "san_h_3",
+      "piso": "3p",
+      "nombre": "Sanitario Hombres 3° Piso",
+      "tipo": "Sanitario",
+      "superficie_m2": 12.8,
+      "rect": [
+        806,
+        80,
+        908,
+        300
+      ]
+    },
+    {
+      "id": "hall_3",
+      "piso": "3p",
+      "nombre": "Hall 3° Piso",
+      "tipo": "Hall",
+      "superficie_m2": 38.0,
+      "rect": [
+        630,
+        365,
+        918,
+        588
+      ]
+    },
+    {
+      "id": "asc_3",
+      "piso": "3p",
+      "nombre": "Ascensor 3° Piso",
+      "tipo": "Ascensor",
+      "superficie_m2": 4.5,
+      "rect": [
+        698,
+        236,
+        786,
+        354
+      ],
+      "capacidad": "8 personas / 630 kg"
+    },
+    {
+      "id": "esc_3",
+      "piso": "3p",
+      "nombre": "Escalera principal 3° Piso",
+      "tipo": "Escalera",
+      "superficie_m2": 18.2,
+      "rect": [
+        690,
+        648,
+        908,
+        928
+      ]
+    }
+  ]
+}

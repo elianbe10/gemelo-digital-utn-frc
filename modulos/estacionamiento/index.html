@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <base href="../../">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulador 3D de Filas y Tráfico Masivo UTN FRC · 730 Plazas · Solutia</title>
+    <script>
+        try {
+            if (localStorage.getItem('visor-tema') !== 'claro') {
+                document.documentElement.classList.add('tema-oscuro');
+            }
+        } catch (e) {
+            document.documentElement.classList.add('tema-oscuro');
+        }
+    </script>
+    <style>
+        @font-face { font-family: 'Barlow'; src: url('assets/fonts/Barlow-Regular.ttf'); font-weight: 400; font-display: swap; }
+        @font-face { font-family: 'Barlow'; src: url('assets/fonts/Barlow-Medium.ttf'); font-weight: 500; font-display: swap; }
+        @font-face { font-family: 'Barlow'; src: url('assets/fonts/Barlow-SemiBold.ttf'); font-weight: 600; font-display: swap; }
+        @font-face { font-family: 'Barlow'; src: url('assets/fonts/Barlow-Bold.ttf'); font-weight: 700; font-display: swap; }
+        @font-face { font-family: 'Noto Sans'; src: url('assets/fonts/NotoSans-Bold.ttf'); font-weight: 700; font-display: swap; }
+        @font-face { font-family: 'JetBrains Mono'; src: url('assets/fonts/JetBrainsMono-Medium.ttf'); font-weight: 500; font-display: swap; }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Barlow', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; user-select: none; }
+        .mono { font-family: 'JetBrains Mono', 'Courier New', monospace; }
+        body { overflow: hidden; background: #16213f; color: #e8eefa; }
+        html:not(.tema-oscuro) body { background: #e7eef8; color: #0f172a; }
+        #canvas-container { width: 100vw; height: 100vh; }
+
+        /* ---------- Layout Flex Anti-Solapamiento (Top Bar + Columnas Laterales) ---------- */
+        #ui-layout {
+            position: fixed; inset: 10px 12px 38px 12px; z-index: 15;
+            display: flex; flex-direction: column; gap: 8px; pointer-events: none;
+        }
+
+        /* ---------- Barra Superior de Presentación (Estilo JC) ---------- */
+        #top-bar {
+            pointer-events: auto; flex-shrink: 0;
+            display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px;
+            background: rgba(14, 22, 48, 0.95); border: 1px solid rgba(255, 255, 255, 0.16);
+            backdrop-filter: blur(12px); border-radius: 12px; padding: 7px 12px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.45);
+        }
+        html:not(.tema-oscuro) #top-bar {
+            background: rgba(255, 255, 255, 0.96); border-color: #cbd5e1; color: #0f172a;
+            box-shadow: 0 6px 24px rgba(15, 23, 42, 0.12);
+        }
+
+        #hud-columns {
+            flex: 1; min-height: 0; display: flex; justify-content: space-between; align-items: flex-start;
+            gap: 12px; pointer-events: none;
+        }
+
+        .brand-box { display: flex; align-items: center; gap: 8px; }
+        .ping-dot {
+            width: 9px; height: 9px; border-radius: 50%; background: #10b981;
+            box-shadow: 0 0 10px #10b981; animation: pulseDot 1.6s infinite; flex-shrink: 0;
+        }
+        @keyframes pulseDot {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.35); opacity: 0.65; }
+        }
+        .brand-title { font-size: 0.82rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.02em; line-height: 1.15; }
+        .brand-sub { font-size: 0.68rem; color: #94a3b8; line-height: 1.15; }
+        html:not(.tema-oscuro) .brand-sub { color: #64748b; }
+
+        .ctrl-group {
+            display: flex; align-items: center; gap: 4px; flex-wrap: wrap;
+            background: rgba(255, 255, 255, 0.06); padding: 3px 5px; border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+        }
+        html:not(.tema-oscuro) .ctrl-group { background: #f1f5f9; border-color: #e2e8f0; }
+        .ctrl-label { font-size: 0.66rem; font-weight: 700; text-transform: uppercase; color: #94a3b8; padding: 0 3px; }
+        html:not(.tema-oscuro) .ctrl-label { color: #64748b; }
+
+        .btn-top {
+            padding: 5px 8px; border-radius: 6px; font-size: 0.73rem; font-weight: 700; cursor: pointer;
+            border: 1px solid transparent; background: transparent; color: inherit; transition: all 0.15s;
+        }
+        .btn-top:hover:not(:disabled) { background: rgba(255, 255, 255, 0.12); }
+        html:not(.tema-oscuro) .btn-top:hover:not(:disabled) { background: #e2e8f0; }
+        .btn-top:disabled { opacity: 0.38; cursor: not-allowed; }
+
+        .btn-ori.active { background: #4f46e5; color: #fff; box-shadow: 0 2px 10px rgba(79, 70, 229, 0.45); }
+        .btn-rush-in { background: #059669; color: #fff; }
+        .btn-rush-in:hover { background: #10b981 !important; }
+        .btn-rush-out { background: #d97706; color: #fff; }
+        .btn-rush-out:hover { background: #f59e0b !important; }
+        .btn-batch { background: #0284c7; color: #fff; }
+        .btn-batch:hover { background: #0ea5e9 !important; }
+        .btn-step { background: #1e293b; color: #fff; border-color: #475569; }
+        .btn-zoom.active { background: #0f172a; color: #fff; border-color: #38bdf8; }
+        html:not(.tema-oscuro) .btn-zoom.active { background: #1e293b; color: #fff; }
+
+        /* ---------- HUD Flotante Izquierda (Aforo 730 + Leyenda Perfiles) ---------- */
+        #hud-left {
+            pointer-events: auto; width: 312px; max-height: 100%; overflow-y: auto;
+            display: flex; flex-direction: column; gap: 7px; padding-right: 2px;
+        }
+        .card-panel {
+            background: rgba(14, 22, 48, 0.93); border: 1px solid rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(12px); border-radius: 12px; padding: 11px 13px;
+            box-shadow: 0 8px 26px rgba(0, 0, 0, 0.4);
+        }
+        html:not(.tema-oscuro) .card-panel {
+            background: rgba(255, 255, 255, 0.95); border-color: #cbd5e1;
+            box-shadow: 0 6px 20px rgba(15, 23, 42, 0.1);
+        }
+        .sec-hdr {
+            font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;
+            color: #38bdf8; margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center;
+        }
+        html:not(.tema-oscuro) .sec-hdr { color: #0284c7; }
+
+        .aforo-num { font-size: 1.15rem; font-weight: 700; color: #10b981; }
+        .fila-num { font-size: 0.82rem; font-weight: 700; color: #f87171; margin-top: 2px; }
+        html:not(.tema-oscuro) .fila-num { color: #dc2626; }
+
+        .legend-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 0.74rem; font-weight: 700; margin-top: 6px; }
+        .leg-item { display: flex; align-items: center; gap: 5px; }
+        .leg-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+
+        /* Estado de Carriles por Garita */
+        .lanes-status-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin-top: 6px; }
+        .lane-pill {
+            padding: 5px 7px; border-radius: 7px; font-size: 0.72rem; font-weight: 700; text-align: center;
+            border: 2px solid; background: rgba(15, 23, 42, 0.6);
+        }
+        html:not(.tema-oscuro) .lane-pill { background: #fff; }
+        .lane-in { border-color: #10b981; color: #34d399; }
+        html:not(.tema-oscuro) .lane-in { color: #059669; }
+        .lane-out { border-color: #ef4444; color: #f87171; }
+        html:not(.tema-oscuro) .lane-out { color: #dc2626; }
+
+        /* Alerta de estado de Rotonda Cruz Roja × M. López */
+        .rotonda-box {
+            margin-top: 7px; padding: 6px 8px; border-radius: 8px; border: 1.5px solid;
+            transition: all 0.25s ease;
+        }
+        .rotonda-fluida { background: rgba(16, 185, 129, 0.10); border-color: rgba(16, 185, 129, 0.45); color: #34d399; }
+        html:not(.tema-oscuro) .rotonda-fluida { background: #ecfdf5; border-color: #6ee7b7; color: #047857; }
+        .rotonda-congestion { background: rgba(245, 158, 11, 0.14); border-color: rgba(245, 158, 11, 0.65); color: #fbbf24; }
+        html:not(.tema-oscuro) .rotonda-congestion { background: #fffbeb; border-color: #fcd34d; color: #b45309; }
+        .rotonda-colapso {
+            background: rgba(239, 68, 68, 0.18); border-color: #ef4444; color: #f87171;
+            box-shadow: 0 0 14px rgba(239, 68, 68, 0.35);
+        }
+        html:not(.tema-oscuro) .rotonda-colapso { background: #fef2f2; border-color: #ef4444; color: #b91c1c; }
+        #rotonda-status-txt { font-size: 0.72rem; font-weight: 800; letter-spacing: 0.02em; }
+        #rotonda-status-sub { font-size: 0.66rem; opacity: 0.9; line-height: 1.25; margin-top: 2px; }
+
+        /* Barras por sector */
+        .sector-card {
+            background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px; padding: 6px 8px; margin-bottom: 5px;
+        }
+        html:not(.tema-oscuro) .sector-card { background: #f8fafc; border-color: #e2e8f0; }
+        .sector-top { display: flex; justify-content: space-between; align-items: center; font-size: 0.74rem; margin-bottom: 3px; }
+        .barra-bg { width: 100%; height: 5px; background: rgba(148, 163, 184, 0.25); border-radius: 99px; overflow: hidden; margin-bottom: 4px; }
+        .barra-fill { height: 100%; transition: width 0.25s ease; }
+        .sector-actions { display: flex; gap: 4px; }
+        .btn-mini {
+            flex: 1; padding: 3px 5px; border-radius: 5px; font-size: 0.68rem; font-weight: 600; cursor: pointer;
+            border: 1px solid rgba(148, 163, 184, 0.35); background: transparent; color: inherit;
+        }
+        .btn-mini:hover { background: rgba(56, 189, 248, 0.18); border-color: #38bdf8; }
+
+        /* ---------- Panel Derecho (Displays LED Duales + Narrador + Despachos Solutia + Ticket Térmico QR) ---------- */
+        #hud-right {
+            pointer-events: auto; width: 324px; max-height: 100%; overflow-y: auto;
+            display: flex; flex-direction: column; gap: 7px; padding-left: 2px;
+        }
+        .led-box {
+            background: #020617; border: 1px solid #334155; border-radius: 8px; padding: 7px 10px;
+            min-height: 48px; display: flex; flex-direction: column; justify-content: center;
+        }
+        .led-screen {
+            font-family: 'Courier New', Courier, monospace; font-weight: 700;
+            letter-spacing: 0.04em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+        }
+        .led-ok { color: #34d399; text-shadow: 0 0 6px rgba(52, 211, 153, 0.55); }
+        .led-warn { color: #fbbf24; text-shadow: 0 0 6px rgba(251, 191, 36, 0.85); }
+        .led-err { color: #f87171; text-shadow: 0 0 6px rgba(248, 113, 113, 0.85); }
+
+        .narrator-box {
+            background: rgba(56, 189, 248, 0.09); border: 1px solid rgba(56, 189, 248, 0.28);
+            border-radius: 8px; padding: 8px 10px; font-size: 0.74rem; line-height: 1.38;
+        }
+        html:not(.tema-oscuro) .narrator-box { background: #f8fafc; border-color: #cbd5e1; color: #334155; }
+
+        #event-feed { display: flex; flex-direction: column; gap: 4px; max-height: 112px; overflow-y: auto; font-size: 0.71rem; }
+        .feed-row {
+            display: flex; align-items: center; justify-content: space-between; gap: 6px;
+            background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 6px; padding: 3px 7px;
+        }
+        html:not(.tema-oscuro) .feed-row { background: #f8fafc; border-color: #e2e8f0; }
+        .badge-ev { padding: 1px 6px; border-radius: 4px; font-weight: 700; font-size: 0.64rem; }
+        .bg-saldo { background: #d1fae5; color: #065f46; }
+        .bg-sinsaldo { background: #fef3c7; color: #92400e; }
+        .bg-noabonado { background: #e0f2fe; color: #075985; }
+
+        /* Ticket Térmico Animado */
+        @keyframes ticketEject {
+            0% { transform: translateY(-14px) scale(0.96); opacity: 0; }
+            100% { transform: translateY(0px) scale(1); opacity: 1; }
+        }
+        .ticket-eject { animation: ticketEject 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+        #ticket-paper {
+            background: #fffbeb; border: 1px solid #fde68a; color: #0f172a;
+            border-radius: 8px; padding: 9px 11px; font-size: 0.71rem; transition: opacity 0.25s;
+        }
+        .tkt-dashed { border-bottom: 1px dashed #94a3b8; padding-bottom: 5px; margin-bottom: 5px; }
+        .tkt-row { display: flex; justify-content: space-between; margin-bottom: 2px; }
+
+        /* Modal/Overlay Vista 2D Original de JC */
+        #modal-2d-jc {
+            position: fixed; inset: 0; z-index: 50; display: none;
+            background: rgba(15, 23, 42, 0.85); backdrop-filter: blur(6px);
+            flex-direction: column; padding: 12px;
+        }
+        #modal-2d-jc.abierto { display: flex; }
+
+        #controls-hint {
+            position: fixed; left: 50%; bottom: 10px; transform: translateX(-50%); z-index: 5;
+            background: rgba(14, 22, 48, 0.9); color: #d5def0; border: 1px solid #2b3c66;
+            border-radius: 999px; padding: 5px 15px; font-size: 0.73rem; white-space: nowrap;
+        }
+        html:not(.tema-oscuro) #controls-hint { background: rgba(255, 255, 255, 0.94); color: #0b2986; border-color: #cbd5e1; }
+
+        @media (max-width: 960px) {
+            #hud-right { display: none; }
+        }
+    </style>
+
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+                "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+            }
+        }
+    </script>
+</head>
+<body>
+    <div id="ui-layout">
+    <!-- BARRA SUPERIOR DE CONTROLES (100% Sincronizada con el Simulador de JC) -->
+    <div id="top-bar">
+        <div class="brand-box">
+            <span class="ping-dot"></span>
+            <div>
+                <div class="brand-title">UTN FRC · Simulador 3D de Filas en Calle y Flujo Masivo</div>
+                <div class="brand-sub">Colas en Av. Cruz Roja y Calle Maestro López · 730 Plazas · 8 Cámaras ALPR · Solutia</div>
+            </div>
+        </div>
+
+        <!-- 1. Conmutador de Orientación en Vivo (2-2, 3-1, 1-3) -->
+        <div class="ctrl-group">
+            <span class="ctrl-label">Orientación:</span>
+            <button id="ori-2-2" class="btn-top btn-ori active" data-ori="2-2">2-2 (Normal)</button>
+            <button id="ori-3-1" class="btn-top btn-ori" data-ori="3-1">3-1 (Pico 08:00)</button>
+            <button id="ori-1-3" class="btn-top btn-ori" data-ori="1-3">1-3 (Egreso)</button>
+        </div>
+
+        <!-- 2. Escenarios de Tráfico y Reproducción por Ciclos -->
+        <div class="ctrl-group">
+            <button id="btn-rush-in" class="btn-top btn-rush-in">▶ Hora Pico Ingreso (16 Autos)</button>
+            <button id="btn-rush-out" class="btn-top btn-rush-out">▶ Hora Pico Egreso (14 Autos)</button>
+            <button id="btn-batch-4" class="btn-top btn-batch">+4 Autos</button>
+            <button id="btn-pause" class="btn-top" disabled>⏸ Pausar</button>
+            <button id="btn-step" class="btn-top btn-step" disabled>⏭ Paso Sig.</button>
+        </div>
+
+        <!-- 3. Enfoques de Cámara y Vista 2D JC -->
+        <div class="ctrl-group">
+            <button class="btn-top btn-zoom active" data-cam="campus">🗺️ General</button>
+            <button class="btn-top btn-zoom" data-cam="dos_entradas" style="color:#059669;">🎯 Enfoque 2 Entradas</button>
+            <button class="btn-top btn-zoom" data-cam="garita_cr" style="color:#2563eb;">🔍 Cruz Roja</button>
+            <button class="btn-top btn-zoom" data-cam="garita_ml" style="color:#9333ea;">🔍 Maestro López</button>
+            <button class="btn-top btn-zoom" data-cam="rotonda" style="color:#ef4444;">🔄 Rotonda</button>
+            <button id="btn-chase-cam" class="btn-top btn-zoom" style="color:#f59e0b;" title="Seguir vehículo en 3ª persona estilo GTA (o hacé clic sobre un auto)">🎥 Seguir Auto</button>
+            <button class="btn-top btn-zoom" data-cam="cenital">📐 Planta CAD</button>
+            <button id="btn-abrir-2d-jc" class="btn-top" style="background:#4f46e5; color:#ffffff;">🖥️ Vista 2D JC</button>
+            <button id="btn-tema" class="btn-top" title="Cambiar tema Claro/Oscuro">☀️</button>
+            <a href="index.html" class="btn-top" style="text-decoration:none;">🏠 Hub</a>
+        </div>
+    </div>
+
+    <div id="hud-columns">
+    <!-- PANEL IZQUIERDO: AFORO 730 PLAZAS, ESTADO DE CARRILES, LEYENDA Y PLAYAS -->
+    <div id="hud-left">
+        <div class="card-panel">
+            <div class="sec-hdr">
+                <span>Aforo en Vivo (730 Plazas)</span>
+                <span class="mono" id="q-badges-top" style="color:#c084fc;">ML: 0 · CR: 0</span>
+            </div>
+            <div class="aforo-num mono" id="map-occupancy">Libres: 288 · Ocupadas: 442 / 730</div>
+            <div class="fila-num mono" id="map-queue-summary">En fila total: 0 autos (ML: 0 · CR: 0)</div>
+
+            <div class="lanes-status-grid">
+                <div id="pill-ml1" class="lane-pill lane-in">▶ ML-1 ENTRADA</div>
+                <div id="pill-ml2" class="lane-pill lane-out">◀ ML-2 SALIDA</div>
+                <div id="pill-cr1" class="lane-pill lane-out">▼ C1 SALIDA</div>
+                <div id="pill-cr2" class="lane-pill lane-in">▲ C2 ENTRADA</div>
+            </div>
+
+            <div class="legend-row">
+                <span class="leg-item"><span class="leg-dot" style="background:#10b981;"></span>Con Saldo (1 ciclo)</span>
+                <span class="leg-item"><span class="leg-dot" style="background:#f59e0b;"></span>Sin Saldo (QR)</span>
+                <span class="leg-item"><span class="leg-dot" style="background:#0284c7;"></span>No Abonado</span>
+            </div>
+
+            <div id="rotonda-status-box" class="rotonda-box rotonda-fluida">
+                <div id="rotonda-status-txt">🟢 ROTONDA FLUIDA</div>
+                <div id="rotonda-status-sub">Cruce Cruz Roja × M. López despejado sin invasión de colas.</div>
+            </div>
+        </div>
+
+        <div class="card-panel">
+            <div class="sec-hdr">
+                <span>Capas 3D y Cámaras de Playas</span>
+                <span style="font-size:0.62rem; color:#94a3b8; text-transform:none; font-weight:600;">Rueda / Slider</span>
+            </div>
+            <div style="display:flex; align-items:center; gap:6px; margin-bottom:8px; background:rgba(255,255,255,0.04); border:1px solid rgba(148,163,184,0.25); border-radius:8px; padding:4px 7px;">
+                <span style="font-size:0.68rem; font-weight:700; color:#94a3b8;">ZOOM</span>
+                <button id="btn-zoom-out" class="btn-mini" style="flex:0 0 24px; padding:2px 0; font-size:0.85rem; font-weight:700;" title="Alejar cámara (Tecla -)">−</button>
+                <input id="rng-zoom" type="range" min="0" max="100" value="35" style="flex:1; accent-color:#38bdf8; cursor:pointer; height:5px;" title="Zoom continuo gradual">
+                <button id="btn-zoom-in" class="btn-mini" style="flex:0 0 24px; padding:2px 0; font-size:0.85rem; font-weight:700;" title="Acercar cámara (Tecla +)">+</button>
+            </div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:5px; margin-bottom:8px;">
+                <button class="btn-mini" data-cam="frontal">🅿️ Frontal (310)</button>
+                <button class="btn-mini" data-cam="este">🅿️ Este Soro (296)</button>
+                <button class="btn-mini" data-cam="norte">🅿️ Norte (64)</button>
+                <button class="btn-mini" data-cam="cubierto">🅿️ Cubierto (60)</button>
+                <button class="btn-mini active" id="btn-toggle-calco">🗺️ Calco CAD: ON</button>
+                <button class="btn-mini active" id="btn-toggle-conos">📹 8 Cám. ALPR: ON</button>
+                <button class="btn-mini active" id="btn-toggle-entorno">🌳 Contexto</button>
+                <button class="btn-mini active" id="btn-toggle-vecinos-trans">🏛️ Vecinos Trasl.</button>
+            </div>
+            <div id="lista-sectores"></div>
+        </div>
+    </div>
+
+    <!-- PANEL DERECHO: DISPLAYS LED DUALES + NARRADOR DE CICLOS + DESPACHOS SOLUTIA + TICKET TÉRMICO QR -->
+    <div id="hud-right">
+        <!-- 1. Displays LED de Ambas Garitas -->
+        <div class="card-panel" style="display:flex; flex-direction:column; gap:8px;">
+            <div>
+                <div class="sec-hdr" style="margin-bottom:4px;">
+                    <span style="color:#60a5fa;">Display Garita Cruz Roja</span>
+                    <span id="dot-cr" style="width:8px; height:8px; border-radius:50%; background:#10b981; display:inline-block;"></span>
+                </div>
+                <div class="led-box">
+                    <div id="led-cr-1" class="led-screen led-ok" style="font-size:0.75rem;">[CRUZ ROJA LISTA]</div>
+                    <div id="led-cr-2" class="led-screen led-ok" style="font-size:0.69rem;">ESPERANDO VEHICULO</div>
+                </div>
+            </div>
+
+            <div>
+                <div class="sec-hdr" style="margin-bottom:4px;">
+                    <span style="color:#c084fc;">Display Garita Maestro López</span>
+                    <span id="dot-ml" style="width:8px; height:8px; border-radius:50%; background:#10b981; display:inline-block;"></span>
+                </div>
+                <div class="led-box">
+                    <div id="led-ml-1" class="led-screen led-ok" style="font-size:0.75rem;">[MAESTRO LOPEZ LISTA]</div>
+                    <div id="led-ml-2" class="led-screen led-ok" style="font-size:0.69rem;">ESPERANDO VEHICULO</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. Narrador de Ciclo y Despachos en Vivo (Solutia) -->
+        <div class="card-panel">
+            <div class="narrator-box">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+                    <span id="tick-counter" class="mono" style="font-size:0.70rem; font-weight:700; color:#818cf8; text-transform:uppercase;">Ciclo 0</span>
+                    <span id="pause-pill" style="display:none; font-size:0.65rem; padding:1px 6px; border-radius:4px; background:#fef3c7; color:#92400e; font-weight:700;">PAUSADO</span>
+                </div>
+                <p id="hud-narrator">
+                    Presioná <strong>Hora Pico Ingreso (16 Autos)</strong> para ver cómo se forman las filas en la calle y cómo se drenan al pasar de <strong>2-2</strong> a <strong>3-1</strong>.
+                </p>
+            </div>
+
+            <div style="margin-top:8px;">
+                <div class="sec-hdr" style="margin-bottom:4px;"><span>Despachos en Vivo (Solutia)</span></div>
+                <div id="event-feed">
+                    <div class="italic" style="color:#64748b; font-size:0.71rem;">Sin despachos aún...</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. Ticket Térmico Animado con Código QR -->
+        <div class="card-panel">
+            <div class="sec-hdr" style="margin-bottom:6px;">
+                <span style="color:#f59e0b;">🎫 Último Ticket Emitido (ESC/POS)</span>
+                <span id="ticket-type-pill" style="font-size:0.64rem; padding:2px 6px; border-radius:4px; background:rgba(255,255,255,0.1); color:#cbd5e1;">Sin ticket</span>
+            </div>
+            <div id="ticket-paper" class="mono" style="opacity:0.5;">
+                <div class="tkt-dashed" style="text-align:center;">
+                    <div style="font-weight:700; font-size:0.74rem;">UTN FRC · ESTACIONAMIENTO</div>
+                    <div style="font-size:0.62rem; color:#475569;">SOLUTIA · CONTROL ALPR</div>
+                </div>
+                <div class="tkt-row"><span>PATENTE:</span><strong id="tkt-plate">---</strong></div>
+                <div class="tkt-row"><span>PERFIL:</span><strong id="tkt-profile">---</strong></div>
+                <div class="tkt-row"><span>ACCESO:</span><span id="tkt-gate">---</span></div>
+                <div class="tkt-row" style="border-top:1px dashed #94a3b8; padding-top:4px; margin-top:4px;">
+                    <span>ESTADO:</span><strong id="tkt-status" style="color:#059669;">---</strong>
+                </div>
+                <div style="margin-top:6px; padding-top:6px; border-top:1px dashed #94a3b8; display:flex; align-items:center; gap:8px;">
+                    <svg width="36" height="36" viewBox="0 0 24 24" style="background:#fff; padding:2px; border:1px solid #cbd5e1; flex-shrink:0;">
+                        <rect x="2" y="2" width="6" height="6" fill="#0f172a"/><rect x="3" y="3" width="4" height="4" fill="#fff"/><rect x="4" y="4" width="2" height="2" fill="#0f172a"/>
+                        <rect x="16" y="2" width="6" height="6" fill="#0f172a"/><rect x="17" y="3" width="4" height="4" fill="#fff"/><rect x="18" y="4" width="2" height="2" fill="#0f172a"/>
+                        <rect x="2" y="16" width="6" height="6" fill="#0f172a"/><rect x="3" y="17" width="4" height="4" fill="#fff"/><rect x="4" y="18" width="2" height="2" fill="#0f172a"/>
+                        <rect x="10" y="3" width="2" height="2" fill="#0f172a"/><rect x="9" y="11" width="6" height="4" fill="#0f172a"/>
+                        <rect x="17" y="10" width="4" height="2" fill="#0f172a"/><rect x="12" y="17" width="4" height="4" fill="#0f172a"/>
+                    </svg>
+                    <div id="tkt-note" style="font-size:0.62rem; line-height:1.25; color:#334155; font-family:'Barlow',sans-serif;">
+                        Se imprime al despachar vehículos Sin Saldo o No Abonados.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    </div>
+    </div>
+
+    <!-- MODAL VISTA 2D ORIGINAL DE JC -->
+    <div id="modal-2d-jc">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; color:#fff;">
+            <strong style="font-size:0.9rem;">🖥️ Simulador 2D Original enviado por JC (Simulador_Estacionamiento_UTN.html)</strong>
+            <button id="btn-cerrar-2d-jc" class="btn-top" style="background:#dc2626; color:#fff;">✖ Volver al 3D</button>
+        </div>
+        <iframe src="modulos/estacionamiento/simulador_2d_jc.html?v=9" style="flex:1; width:100%; border:none; border-radius:10px; background:#f1f5f9;"></iframe>
+    </div>
+
+    <div id="controls-hint">
+        Tip: Lanzá <strong>▶ Hora Pico Ingreso (16 Autos)</strong> y cambiá en vivo de <strong>2-2</strong> a <strong>3-1 (Pico 08:00)</strong> para ver cómo la fila de Maestro López se divide en 2 carriles y drena al doble de velocidad
+    </div>
+    <div id="canvas-container"></div>
+
+    <script type="module" src="modulos/estacionamiento/estacionamiento.js?v=14"></script>
+</body>
+</html>

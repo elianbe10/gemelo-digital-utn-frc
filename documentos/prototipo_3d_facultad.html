@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prototipo 3D - Facultad (Three.js)</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        body {
+            overflow: hidden;
+            background-color: #1a1a24;
+            color: #ffffff;
+        }
+        #canvas-container {
+            width: 100vw;
+            height: 100vh;
+        }
+        /* UI Overlay panel */
+        #ui-container {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: rgba(26, 26, 36, 0.85);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            padding: 20px;
+            border-radius: 12px;
+            width: 320px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+            z-index: 10;
+        }
+        h1 {
+            font-size: 1.2rem;
+            margin-bottom: 8px;
+            color: #4facfe;
+        }
+        p.subtitle {
+            font-size: 0.85rem;
+            color: #a0a0b8;
+            margin-bottom: 16px;
+        }
+        .info-card {
+            background: rgba(255, 255, 255, 0.05);
+            border-left: 4px solid #4facfe;
+            padding: 12px;
+            border-radius: 6px;
+            margin-top: 10px;
+        }
+        .info-card h3 {
+            font-size: 1rem;
+            margin-bottom: 4px;
+        }
+        .info-card p {
+            font-size: 0.85rem;
+            color: #d1d1e0;
+        }
+        .badge {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: bold;
+            margin-top: 6px;
+        }
+        .badge-normal { background: #28a745; color: white; }
+        .badge-warning { background: #ffc107; color: #111; }
+        .badge-danger { background: #dc3545; color: white; }
+
+        .controls-hint {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            background: rgba(0, 0, 0, 0.6);
+            padding: 10px 16px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            color: #ccc;
+            pointer-events: none;
+        }
+    </style>
+    <!-- importmap for Three.js ES Modules -->
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+                "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+            }
+        }
+    </script>
+</head>
+<body>
+
+    <div id="ui-container">
+        <h1>Facultad 3D — Vista Previa</h1>
+        <p class="subtitle">Haz clic en cualquier aula o equipo para inspeccionar detalles y tickets GLPI.</p>
+        
+        <div id="selected-info" class="info-card">
+            <h3>Selecciona un objeto</h3>
+            <p>Haz clic en los bloques del mapa para ver su estado e información.</p>
+        </div>
+    </div>
+
+    <div class="controls-hint">
+        🖱️ <b>Clic izq + Arrastrar:</b> Rotar | <b>Clic der + Arrastrar:</b> Mover | <b>Rueda:</b> Zoom
+    </div>
+
+    <div id="canvas-container"></div>
+
+    <script type="module">
+        import * as THREE from 'three';
+        import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+        // 1. Escena, Cámara y Renderizador
+        const container = document.getElementById('canvas-container');
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color(0x14141e);
+        scene.fog = new THREE.FogExp2(0x14141e, 0.015);
+
+        const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 1000);
+        camera.position.set(30, 25, 35);
+
+        const renderer = new THREE.WebGLRenderer({ antialias: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        renderer.shadowMap.enabled = true;
+        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+        container.appendChild(renderer.domElement);
+
+        // 2. Controles de Cámara (OrbitControls)
+        const controls = new OrbitControls(camera, renderer.domElement);
+        controls.enableDamping = true;
+        controls.dampingFactor = 0.05;
+        controls.maxPolarAngle = Math.PI / 2 - 0.02; // No traspasar el suelo
+
+        // 3. Iluminación
+        const ambientLight = new THREE.AmbientLight(0xffffff, 0.6);
+        scene.add(ambientLight);
+
+        const dirLight = new THREE.DirectionalLight(0xffffff, 1.2);
+        dirLight.position.set(20, 40, 20);
+        dirLight.castShadow = true;
+        dirLight.shadow.mapSize.width = 2048;
+        dirLight.shadow.mapSize.height = 2048;
+        scene.add(dirLight);
+
+        // Light de relleno suave
+        const fillLight = new THREE.DirectionalLight(0x4facfe, 0.4);
+        fillLight.position.set(-20, 20, -20);
+        scene.add(fillLight);
+
+        // 4. Suelo y Grilla (Ground)
+        const gridHelper = new THREE.GridHelper(60, 60, 0x4facfe, 0x333344);
+        gridHelper.position.y = 0.01;
+        scene.add(gridHelper);
+
+        const planeGeo = new THREE.PlaneGeometry(60, 60);
+        const planeMat = new THREE.MeshStandardMaterial({ color: 0x1a1a26, roughness: 0.8 });
+        const ground = new THREE.Mesh(planeGeo, planeMat);
+        ground.rotation.x = -Math.PI / 2;
+        ground.receiveShadow = true;
+        scene.add(ground);
+
+        // 5. Construcción del Edificio Simulado (Aulas y Laboratorios)
+        const clickableObjects = [];
+
+        // Definición de salas (Mock data)
+        const roomsData = [
+            { id: '101', name: 'Aula 101 - Teoría', type: 'Aula', x: -10, z: -8, width: 8, length: 10, color: 0x3a86ff, status: 'Normal', ticket: 'Sin incidencias' },
+            { id: '102', name: 'Aula 102 - Magisterio', type: 'Aula', x: 0, z: -8, width: 8, length: 10, color: 0x3a86ff, status: 'Normal', ticket: 'Sin incidencias' },
+            { id: 'lab1', name: 'Lab. Computación 1', type: 'Laboratorio', x: 10, z: -8, width: 8, length: 10, color: 0x8338ec, status: 'Atención', ticket: 'Ticket GLPI #204: Proyector sin señal', badgeClass: 'badge-warning' },
+            { id: 'lab2', name: 'Lab. Computación 2', type: 'Laboratorio', x: -10, z: 6, width: 8, length: 10, color: 0x8338ec, status: 'Falla Crítica', ticket: 'Ticket GLPI #301: Caída de red switch principal', badgeClass: 'badge-danger' },
+            { id: 'admin', name: 'Secretaría de Alumnos', type: 'Oficina', x: 0, z: 6, width: 8, length: 10, color: 0xff006e, status: 'Normal', ticket: 'Sin incidencias' },
+            { id: 'server', name: 'Sala de Servidores ASTID', type: 'Servidores', x: 10, z: 6, width: 8, length: 10, color: 0xffbe0b, status: 'Normal', ticket: 'Temperatura óptima 18°C' }
+        ];
+
+        // Crear Muros Exteriores Transparentes (Facultad)
+        const buildingGeo = new THREE.BoxGeometry(32, 4, 28);
+        const buildingMat = new THREE.MeshPhysicalMaterial({
+            color: 0xffffff,
+            transparent: true,
+            opacity: 0.15,
+            roughness: 0.1,
+            transmission: 0.6,
+            thickness: 1.0
+        });
+        const buildingMesh = new THREE.Mesh(buildingGeo, buildingMat);
+        buildingMesh.position.set(0, 2, -1);
+        scene.add(buildingMesh);
+
+        // Bordes de la Facultad
+        const edges = new THREE.EdgesGeometry(buildingGeo);
+        const lineMat = new THREE.LineBasicMaterial({ color: 0x4facfe, linewidth: 2 });
+        const wireframe = new THREE.LineSegments(edges, lineMat);
+        wireframe.position.copy(buildingMesh.position);
+        scene.add(wireframe);
+
+        // Generar Bloques de Aulas
+        roomsData.forEach(room => {
+            const geo = new THREE.BoxGeometry(room.width, 2.5, room.length);
+            const mat = new THREE.MeshStandardMaterial({
+                color: room.color,
+                roughness: 0.3,
+                metalness: 0.1,
+            });
+
+            const mesh = new THREE.Mesh(geo, mat);
+            mesh.position.set(room.x, 1.25, room.z);
+            mesh.castShadow = true;
+            mesh.receiveShadow = true;
+            mesh.userData = room;
+
+            scene.add(mesh);
+            clickableObjects.push(mesh);
+
+            // Agregar borde a cada aula
+            const roomEdges = new THREE.EdgesGeometry(geo);
+            const roomLineMat = new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.4 });
+            const roomWireframe = new THREE.LineSegments(roomEdges, roomLineMat);
+            roomWireframe.position.copy(mesh.position);
+            scene.add(roomWireframe);
+        });
+
+        // 6. Detección de Clics (Raycasting)
+        const raycaster = new THREE.Raycaster();
+        const mouse = new THREE.Vector2();
+        let hoveredObject = null;
+
+        window.addEventListener('pointermove', (event) => {
+            mouse.x = (event.clientX / window.innerWidth) * 2 - 1;
+            mouse.y = -(event.clientY / window.innerHeight) * 2 + 1;
+        });
+
+        window.addEventListener('click', (event) => {
+            // Ignorar clics dentro del panel UI
+            if (event.clientX < 360 && event.clientY < 300) return;
+
+            raycaster.setFromCamera(mouse, camera);
+            const intersects = raycaster.intersectObjects(clickableObjects);
+
+            if (intersects.length > 0) {
+                const selected = intersects[0].object;
+                const data = selected.userData;
+
+                // Actualizar Panel UI
+                const badgeCls = data.badgeClass || 'badge-normal';
+                document.getElementById('selected-info').innerHTML = `
+                    <h3>${data.name}</h3>
+                    <p><b>Tipo:</b> ${data.type}</p>
+                    <p><b>Detalle:</b> ${data.ticket}</p>
+                    <span class="badge ${badgeCls}">${data.status}</span>
+                `;
+
+                // Animación suave de elevación al seleccionar
+                clickableObjects.forEach(obj => {
+                    obj.position.y = 1.25;
+                    obj.material.emissive.setHex(0x000000);
+                });
+                selected.position.y = 1.6;
+                selected.material.emissive.setHex(0x222244);
+            }
+        });
+
+        // 7. Loop de Renderizado (Animación)
+        function animate() {
+            requestAnimationFrame(animate);
+            controls.update();
+
+            // Hover efecto sutil
+            raycaster.setFromCamera(mouse, camera);
+            const intersects = raycaster.intersectObjects(clickableObjects);
+
+            if (intersects.length > 0) {
+                document.body.style.cursor = 'pointer';
+            } else {
+                document.body.style.cursor = 'default';
+            }
+
+            renderer.render(scene, camera);
+        }
+
+        animate();
+
+        // Adjust window resize
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+    </script>
+</body>
+</html>

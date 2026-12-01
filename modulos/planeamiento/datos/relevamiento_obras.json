@@ -1,0 +1,577 @@
+{
+  "metadata": {
+    "modulo": "Planeamiento Físico y Obras (Equipo Arq. Sebastián Ortiz)",
+    "edificio": "Edificio Ing. Possetto",
+    "version": "1.0.0",
+    "descripcion": "Cómputo métrico de superficies, perímetros, solados, carpinterías y pintura mural"
+  },
+  "resumen_pisos": {
+    "subsuelo": {
+      "salas": 9,
+      "superficie_total_m2": 616.0,
+      "muros_total_m2": 779.0
+    },
+    "pb": {
+      "salas": 12,
+      "superficie_total_m2": 496.2,
+      "muros_total_m2": 841.9
+    },
+    "1p": {
+      "salas": 11,
+      "superficie_total_m2": 514.1,
+      "muros_total_m2": 813.2
+    },
+    "2p": {
+      "salas": 11,
+      "superficie_total_m2": 514.1,
+      "muros_total_m2": 813.2
+    },
+    "3p": {
+      "salas": 11,
+      "superficie_total_m2": 514.1,
+      "muros_total_m2": 813.2
+    }
+  },
+  "salas": {
+    "s_fisica_1": {
+      "nombre": "Laboratorio de Física 1 (S-01)",
+      "piso": "subsuelo",
+      "superficie_m2": 86.5,
+      "perimetro_ml": 25.4,
+      "altura_libre_m": 3.25,
+      "superficie_muros_m2": 82.5,
+      "solado": "Mosaico granítico reconstituido 30x30 cm pulido en obra",
+      "revestimiento": "Látex acrílico interior alta resistencia + zócalo granítico"
+    },
+    "s_local_tec": {
+      "nombre": "Local Técnico Subsuelo",
+      "piso": "subsuelo",
+      "superficie_m2": 22.0,
+      "perimetro_ml": 13.7,
+      "altura_libre_m": 3.25,
+      "superficie_muros_m2": 44.5,
+      "solado": "Cemento alisado industrial libre de polvo",
+      "revestimiento": "Látex acrílico interior lavable blanco"
+    },
+    "s_fisica_2": {
+      "nombre": "Laboratorio de Física 2 (S-02)",
+      "piso": "subsuelo",
+      "superficie_m2": 142.0,
+      "perimetro_ml": 52.0,
+      "altura_libre_m": 3.25,
+      "superficie_muros_m2": 169.0,
+      "solado": "Mosaico granítico reconstituido 30x30 cm pulido en obra",
+      "revestimiento": "Látex acrílico interior alta resistencia + zócalo granítico"
+    },
+    "s_hall": {
+      "nombre": "Hall Subsuelo",
+      "piso": "subsuelo",
+      "superficie_m2": 58.0,
+      "perimetro_ml": 21.8,
+      "altura_libre_m": 3.25,
+      "superficie_muros_m2": 70.9,
+      "solado": "Mosaico granítico compacto 40x40 cm tránsito intenso",
+      "revestimiento": "Látex satinado lavable institucional"
+    },
+    "s_fisica_3": {
+      "nombre": "Laboratorio de Física 3 (S-03)",
+      "piso": "subsuelo",
+      "superficie_m2": 155.0,
+      "perimetro_ml": 36.8,
+      "altura_libre_m": 3.25,
+      "superficie_muros_m2": 119.6,
+      "solado": "Mosaico granítico reconstituido 30x30 cm pulido en obra",
+      "revestimiento": "Látex acrílico interior alta resistencia + zócalo granítico"
+    },
+    "s_escalera": {
+      "nombre": "Escalera Subsuelo",
+      "piso": "subsuelo",
+      "superficie_m2": 18.0,
+      "perimetro_ml": 17.5,
+      "altura_libre_m": 3.25,
+      "superficie_muros_m2": 56.9,
+      "solado": "Mosaico granítico compacto 40x40 cm tránsito intenso",
+      "revestimiento": "Látex satinado lavable institucional"
+    },
+    "s_ascensor": {
+      "nombre": "Ascensor Subsuelo",
+      "piso": "subsuelo",
+      "superficie_m2": 4.5,
+      "perimetro_ml": 8.1,
+      "altura_libre_m": 3.25,
+      "superficie_muros_m2": 26.3,
+      "solado": "Mosaico granítico compacto 40x40 cm tránsito intenso",
+      "revestimiento": "Látex satinado lavable institucional"
+    },
+    "s_taller": {
+      "nombre": "Taller de Física (S-04)",
+      "piso": "subsuelo",
+      "superficie_m2": 98.0,
+      "perimetro_ml": 46.7,
+      "altura_libre_m": 3.25,
+      "superficie_muros_m2": 151.8,
+      "solado": "Mosaico granítico reconstituido 30x30 cm pulido en obra",
+      "revestimiento": "Látex acrílico interior alta resistencia + zócalo granítico"
+    },
+    "s_deposito": {
+      "nombre": "Depósito Subsuelo",
+      "piso": "subsuelo",
+      "superficie_m2": 32.0,
+      "perimetro_ml": 17.7,
+      "altura_libre_m": 3.25,
+      "superficie_muros_m2": 57.5,
+      "solado": "Cemento alisado industrial libre de polvo",
+      "revestimiento": "Látex acrílico interior lavable blanco"
+    },
+    "pb_fisica_norte": {
+      "nombre": "Departamento de Física - Norte (28.65 m²)",
+      "piso": "pb",
+      "superficie_m2": 28.6,
+      "perimetro_ml": 21.3,
+      "altura_libre_m": 3.65,
+      "superficie_muros_m2": 77.7,
+      "solado": "Mosaico granítico compacto 40x40 cm tránsito intenso",
+      "revestimiento": "Látex satinado lavable institucional"
+    },
+    "pb_san_1": {
+      "nombre": "Sanitario PB (7.05 m²)",
+      "piso": "pb",
+      "superficie_m2": 7.0,
+      "perimetro_ml": 10.6,
+      "altura_libre_m": 3.65,
+      "superficie_muros_m2": 38.7,
+      "solado": "Cerámico esmaltado antideslizante 30x30 cm",
+      "revestimiento": "Azulejo sanitario hasta h=2.10 m + pintura antihongos"
+    },
+    "pb_san_2": {
+      "nombre": "Sanitario PB (8.05 m²)",
+      "piso": "pb",
+      "superficie_m2": 8.1,
+      "perimetro_ml": 13.4,
+      "altura_libre_m": 3.65,
+      "superficie_muros_m2": 48.9,
+      "solado": "Cerámico esmaltado antideslizante 30x30 cm",
+      "revestimiento": "Azulejo sanitario hasta h=2.10 m + pintura antihongos"
+    },
+    "pb_hall": {
+      "nombre": "Hall de Ingreso (226.70 m²)",
+      "piso": "pb",
+      "superficie_m2": 226.7,
+      "perimetro_ml": 27.6,
+      "altura_libre_m": 3.65,
+      "superficie_muros_m2": 100.7,
+      "solado": "Mosaico granítico compacto 40x40 cm tránsito intenso",
+      "revestimiento": "Látex satinado lavable institucional"
+    },
+    "pb_astid": {
+      "nombre": "Área ASTID (Servicios TID)",
+      "piso": "pb",
+      "superficie_m2": 64.0,
+      "perimetro_ml": 34.5,
+      "altura_libre_m": 3.65,
+      "superficie_muros_m2": 125.9,
+      "solado": "Mosaico granítico compacto 40x40 cm tránsito intenso",
+      "revestimiento": "Látex satinado lavable institucional"
+    },
+    "pb_entrada": {
+      "nombre": "Entrada ASTID / RRII",
+      "piso": "pb",
+      "superficie_m2": 8.5,
+      "perimetro_ml": 5.8,
+      "altura_libre_m": 3.65,
+      "superficie_muros_m2": 21.2,
+      "solado": "Mosaico granítico compacto 40x40 cm tránsito intenso",
+      "revestimiento": "Látex satinado lavable institucional"
+    },
+    "pb_rrii": {
+      "nombre": "Relaciones Internacionales (RRII)",
+      "piso": "pb",
+      "superficie_m2": 58.0,
+      "perimetro_ml": 36.5,
+      "altura_libre_m": 3.65,
+      "superficie_muros_m2": 133.2,
+      "solado": "Mosaico granítico compacto 40x40 cm tránsito intenso",
+      "revestimiento": "Látex satinado lavable institucional"
+    },
+    "pb_fisica_sur": {
+      "nombre": "Dirección Área Física [900] (57.10 m²)",
+      "piso": "pb",
+      "superficie_m2": 57.1,
+      "perimetro_ml": 30.4,
+      "altura_libre_m": 3.65,
+      "superficie_muros_m2": 111.0,
+      "solado": "Mosaico granítico compacto 40x40 cm tránsito intenso",
+      "revestimiento": "Látex satinado lavable institucional"
+    },
+    "pb_ascensor": {
+      "nombre": "Ascensor PB",
+      "piso": "pb",
+      "superficie_m2": 4.5,
+      "perimetro_ml": 6.9,
+      "altura_libre_m": 3.65,
+      "superficie_muros_m2": 25.2,
+      "solado": "Mosaico granítico compacto 40x40 cm tránsito intenso",
+      "revestimiento": "Látex satinado lavable institucional"
+    },
+    "pb_escalera": {
+      "nombre": "Escalera principal PB",
+      "piso": "pb",
+      "superficie_m2": 18.2,
+      "perimetro_ml": 19.6,
+      "altura_libre_m": 3.65,
+      "superficie_muros_m2": 71.5,
+      "solado": "Mosaico granítico compacto 40x40 cm tránsito intenso",
+      "revestimiento": "Látex satinado lavable institucional"
+    },
+    "pb_san_disc": {
+      "nombre": "Sanitario Accesible PB (4.20 m²)",
+      "piso": "pb",
+      "superficie_m2": 4.2,
+      "perimetro_ml": 8.5,
+      "altura_libre_m": 3.65,
+      "superficie_muros_m2": 31.0,
+      "solado": "Cerámico esmaltado antideslizante 30x30 cm",
+      "revestimiento": "Azulejo sanitario hasta h=2.10 m + pintura antihongos"
+    },
+    "pb_esc_emerg": {
+      "nombre": "Escalera de Emergencia (11.35 m²)",
+      "piso": "pb",
+      "superficie_m2": 11.3,
+      "perimetro_ml": 15.6,
+      "altura_libre_m": 3.65,
+      "superficie_muros_m2": 56.9,
+      "solado": "Mosaico granítico compacto 40x40 cm tránsito intenso",
+      "revestimiento": "Látex satinado lavable institucional"
+    },
+    "913": {
+      "nombre": "Lab. Informática 913 (Aula 913)",
+      "piso": "1p",
+      "superficie_m2": 67.2,
+      "perimetro_ml": 27.3,
+      "altura_libre_m": 3.65,
+      "superficie_muros_m2": 99.6,
+      "solado": "Mosaico granítico reconstituido 30x30 cm pulido en obra",
+      "revestimiento": "Látex acrílico interior alta resistencia + zócalo granítico"
+    },
+    "912": {
+      "nombre": "Lab. Informática 912 (Aula 912)",
+      "piso": "1p",
+      "superficie_m2": 68.5,
+      "perimetro_ml": 27.3,
+      "altura_libre_m": 3.65,
+      "superficie_muros_m2": 99.6,
+      "solado": "Mosaico granítico reconstituido 30x30 cm pulido en obra",
+      "revestimiento": "Látex acrílico interior alta resistencia + zócalo granítico"
+    },
+    "914": {
+      "nombre": "Lab. Informática 914 (Aula 914)",
+      "piso": "1p",
+      "superficie_m2": 83.2,
+      "perimetro_ml": 30.4,
+      "altura_libre_m": 3.65,
+      "superficie_muros_m2": 111.0,
+      "solado": "Mosaico granítico reconstituido 30x30 cm pulido en obra",
+      "revestimiento": "Látex acrílico interior alta resistencia + zócalo granítico"
+    },
+    "910": {
+      "nombre": "Lab. Informática 910 (Aula 910)",
+      "piso": "1p",
+      "superficie_m2": 168.0,
+      "perimetro_ml": 44.4,
+      "altura_libre_m": 3.65,
+      "superficie_muros_m2": 162.1,
+      "solado": "Mosaico granítico reconstituido 30x30 cm pulido en obra",
+      "revestimiento": "Látex acrílico interior alta resistencia + zócalo granítico"
+    },
+    "911": {
+      "nombre": "Gabinete de Consulta 911",
+      "piso": "1p",
+      "superficie_m2": 18.5,
+      "perimetro_ml": 11.5,
+      "altura_libre_m": 3.65,
+      "superficie_muros_m2": 42.0,
+      "solado": "Mosaico granítico compacto 40x40 cm tránsito intenso",
+      "revestimiento": "Látex satinado lavable institucional"
+    },
+    "915": {
+      "nombre": "Gabinete de Consulta 915",
+      "piso": "1p",
+      "superficie_m2": 21.0,
+      "perimetro_ml": 13.8,
+      "altura_libre_m": 3.65,
+      "superficie_muros_m2": 50.4,
+      "solado": "Mosaico granítico compacto 40x40 cm tránsito intenso",
+      "revestimiento": "Látex satinado lavable institucional"
+    },
+    "tec1": {
+      "nombre": "Cuarto Técnico 1° Piso",
+      "piso": "1p",
+      "superficie_m2": 14.2,
+      "perimetro_ml": 14.2,
+      "altura_libre_m": 3.65,
+      "superficie_muros_m2": 51.8,
+      "solado": "Cemento alisado industrial libre de polvo",
+      "revestimiento": "Látex acrílico interior lavable blanco"
+    },
+    "san_h_1": {
+      "nombre": "Sanitario Hombres 1° Piso",
+      "piso": "1p",
+      "superficie_m2": 12.8,
+      "perimetro_ml": 11.3,
+      "altura_libre_m": 3.65,
+      "superficie_muros_m2": 41.2,
+      "solado": "Cerámico esmaltado antideslizante 30x30 cm",
+      "revestimiento": "Azulejo sanitario hasta h=2.10 m + pintura antihongos"
+    },
+    "hall_1": {
+      "nombre": "Hall 1° Piso",
+      "piso": "1p",
+      "superficie_m2": 38.0,
+      "perimetro_ml": 17.9,
+      "altura_libre_m": 3.65,
+      "superficie_muros_m2": 65.3,
+      "solado": "Mosaico granítico compacto 40x40 cm tránsito intenso",
+      "revestimiento": "Látex satinado lavable institucional"
+    },
+    "asc_1": {
+      "nombre": "Ascensor 1° Piso",
+      "piso": "1p",
+      "superficie_m2": 4.5,
+      "perimetro_ml": 7.2,
+      "altura_libre_m": 3.65,
+      "superficie_muros_m2": 26.3,
+      "solado": "Mosaico granítico compacto 40x40 cm tránsito intenso",
+      "revestimiento": "Látex satinado lavable institucional"
+    },
+    "esc_1": {
+      "nombre": "Escalera principal 1° Piso",
+      "piso": "1p",
+      "superficie_m2": 18.2,
+      "perimetro_ml": 17.5,
+      "altura_libre_m": 3.65,
+      "superficie_muros_m2": 63.9,
+      "solado": "Mosaico granítico compacto 40x40 cm tránsito intenso",
+      "revestimiento": "Látex satinado lavable institucional"
+    },
+    "923": {
+      "nombre": "Lab. Informática 923 (Aula 923)",
+      "piso": "2p",
+      "superficie_m2": 67.2,
+      "perimetro_ml": 27.3,
+      "altura_libre_m": 3.65,
+      "superficie_muros_m2": 99.6,
+      "solado": "Mosaico granítico reconstituido 30x30 cm pulido en obra",
+      "revestimiento": "Látex acrílico interior alta resistencia + zócalo granítico"
+    },
+    "922": {
+      "nombre": "Lab. Informática 922 (Aula 922)",
+      "piso": "2p",
+      "superficie_m2": 68.5,
+      "perimetro_ml": 27.3,
+      "altura_libre_m": 3.65,
+      "superficie_muros_m2": 99.6,
+      "solado": "Mosaico granítico reconstituido 30x30 cm pulido en obra",
+      "revestimiento": "Látex acrílico interior alta resistencia + zócalo granítico"
+    },
+    "924": {
+      "nombre": "Lab. Informática 924 (Aula 924)",
+      "piso": "2p",
+      "superficie_m2": 83.2,
+      "perimetro_ml": 30.4,
+      "altura_libre_m": 3.65,
+      "superficie_muros_m2": 111.0,
+      "solado": "Mosaico granítico reconstituido 30x30 cm pulido en obra",
+      "revestimiento": "Látex acrílico interior alta resistencia + zócalo granítico"
+    },
+    "920": {
+      "nombre": "Lab. Informática 920 (Aula 920)",
+      "piso": "2p",
+      "superficie_m2": 168.0,
+      "perimetro_ml": 44.4,
+      "altura_libre_m": 3.65,
+      "superficie_muros_m2": 162.1,
+      "solado": "Mosaico granítico reconstituido 30x30 cm pulido en obra",
+      "revestimiento": "Látex acrílico interior alta resistencia + zócalo granítico"
+    },
+    "921": {
+      "nombre": "Gabinete de Consulta 921",
+      "piso": "2p",
+      "superficie_m2": 18.5,
+      "perimetro_ml": 11.5,
+      "altura_libre_m": 3.65,
+      "superficie_muros_m2": 42.0,
+      "solado": "Mosaico granítico compacto 40x40 cm tránsito intenso",
+      "revestimiento": "Látex satinado lavable institucional"
+    },
+    "925": {
+      "nombre": "Gabinete de Consulta 925",
+      "piso": "2p",
+      "superficie_m2": 21.0,
+      "perimetro_ml": 13.8,
+      "altura_libre_m": 3.65,
+      "superficie_muros_m2": 50.4,
+      "solado": "Mosaico granítico compacto 40x40 cm tránsito intenso",
+      "revestimiento": "Látex satinado lavable institucional"
+    },
+    "tec2": {
+      "nombre": "Cuarto Técnico 2° Piso",
+      "piso": "2p",
+      "superficie_m2": 14.2,
+      "perimetro_ml": 14.2,
+      "altura_libre_m": 3.65,
+      "superficie_muros_m2": 51.8,
+      "solado": "Cemento alisado industrial libre de polvo",
+      "revestimiento": "Látex acrílico interior lavable blanco"
+    },
+    "san_h_2": {
+      "nombre": "Sanitario Hombres 2° Piso",
+      "piso": "2p",
+      "superficie_m2": 12.8,
+      "perimetro_ml": 11.3,
+      "altura_libre_m": 3.65,
+      "superficie_muros_m2": 41.2,
+      "solado": "Cerámico esmaltado antideslizante 30x30 cm",
+      "revestimiento": "Azulejo sanitario hasta h=2.10 m + pintura antihongos"
+    },
+    "hall_2": {
+      "nombre": "Hall 2° Piso",
+      "piso": "2p",
+      "superficie_m2": 38.0,
+      "perimetro_ml": 17.9,
+      "altura_libre_m": 3.65,
+      "superficie_muros_m2": 65.3,
+      "solado": "Mosaico granítico compacto 40x40 cm tránsito intenso",
+      "revestimiento": "Látex satinado lavable institucional"
+    },
+    "asc_2": {
+      "nombre": "Ascensor 2° Piso",
+      "piso": "2p",
+      "superficie_m2": 4.5,
+      "perimetro_ml": 7.2,
+      "altura_libre_m": 3.65,
+      "superficie_muros_m2": 26.3,
+      "solado": "Mosaico granítico compacto 40x40 cm tránsito intenso",
+      "revestimiento": "Látex satinado lavable institucional"
+    },
+    "esc_2": {
+      "nombre": "Escalera principal 2° Piso",
+      "piso": "2p",
+      "superficie_m2": 18.2,
+      "perimetro_ml": 17.5,
+      "altura_libre_m": 3.65,
+      "superficie_muros_m2": 63.9,
+      "solado": "Mosaico granítico compacto 40x40 cm tránsito intenso",
+      "revestimiento": "Látex satinado lavable institucional"
+    },
+    "933": {
+      "nombre": "Lab. Informática 933 (Aula 933)",
+      "piso": "3p",
+      "superficie_m2": 67.2,
+      "perimetro_ml": 27.3,
+      "altura_libre_m": 3.65,
+      "superficie_muros_m2": 99.6,
+      "solado": "Mosaico granítico reconstituido 30x30 cm pulido en obra",
+      "revestimiento": "Látex acrílico interior alta resistencia + zócalo granítico"
+    },
+    "932": {
+      "nombre": "Lab. Informática 932 (Aula 932)",
+      "piso": "3p",
+      "superficie_m2": 68.5,
+      "perimetro_ml": 27.3,
+      "altura_libre_m": 3.65,
+      "superficie_muros_m2": 99.6,
+      "solado": "Mosaico granítico reconstituido 30x30 cm pulido en obra",
+      "revestimiento": "Látex acrílico interior alta resistencia + zócalo granítico"
+    },
+    "934": {
+      "nombre": "Lab. Informática 934 (Aula 934)",
+      "piso": "3p",
+      "superficie_m2": 83.2,
+      "perimetro_ml": 30.4,
+      "altura_libre_m": 3.65,
+      "superficie_muros_m2": 111.0,
+      "solado": "Mosaico granítico reconstituido 30x30 cm pulido en obra",
+      "revestimiento": "Látex acrílico interior alta resistencia + zócalo granítico"
+    },
+    "930": {
+      "nombre": "Lab. Informática 930 (Aula 930)",
+      "piso": "3p",
+      "superficie_m2": 168.0,
+      "perimetro_ml": 44.4,
+      "altura_libre_m": 3.65,
+      "superficie_muros_m2": 162.1,
+      "solado": "Mosaico granítico reconstituido 30x30 cm pulido en obra",
+      "revestimiento": "Látex acrílico interior alta resistencia + zócalo granítico"
+    },
+    "931": {
+      "nombre": "Gabinete de Consulta 931",
+      "piso": "3p",
+      "superficie_m2": 18.5,
+      "perimetro_ml": 11.5,
+      "altura_libre_m": 3.65,
+      "superficie_muros_m2": 42.0,
+      "solado": "Mosaico granítico compacto 40x40 cm tránsito intenso",
+      "revestimiento": "Látex satinado lavable institucional"
+    },
+    "935": {
+      "nombre": "Gabinete de Consulta 935",
+      "piso": "3p",
+      "superficie_m2": 21.0,
+      "perimetro_ml": 13.8,
+      "altura_libre_m": 3.65,
+      "superficie_muros_m2": 50.4,
+      "solado": "Mosaico granítico compacto 40x40 cm tránsito intenso",
+      "revestimiento": "Látex satinado lavable institucional"
+    },
+    "tec3": {
+      "nombre": "Cuarto Técnico 3° Piso",
+      "piso": "3p",
+      "superficie_m2": 14.2,
+      "perimetro_ml": 14.2,
+      "altura_libre_m": 3.65,
+      "superficie_muros_m2": 51.8,
+      "solado": "Cemento alisado industrial libre de polvo",
+      "revestimiento": "Látex acrílico interior lavable blanco"
+    },
+    "san_h_3": {
+      "nombre": "Sanitario Hombres 3° Piso",
+      "piso": "3p",
+      "superficie_m2": 12.8,
+      "perimetro_ml": 11.3,
+      "altura_libre_m": 3.65,
+      "superficie_muros_m2": 41.2,
+      "solado": "Cerámico esmaltado antideslizante 30x30 cm",
+      "revestimiento": "Azulejo sanitario hasta h=2.10 m + pintura antihongos"
+    },
+    "hall_3": {
+      "nombre": "Hall 3° Piso",
+      "piso": "3p",
+      "superficie_m2": 38.0,
+      "perimetro_ml": 17.9,
+      "altura_libre_m": 3.65,
+      "superficie_muros_m2": 65.3,
+      "solado": "Mosaico granítico compacto 40x40 cm tránsito intenso",
+      "revestimiento": "Látex satinado lavable institucional"
+    },
+    "asc_3": {
+      "nombre": "Ascensor 3° Piso",
+      "piso": "3p",
+      "superficie_m2": 4.5,
+      "perimetro_ml": 7.2,
+      "altura_libre_m": 3.65,
+      "superficie_muros_m2": 26.3,
+      "solado": "Mosaico granítico compacto 40x40 cm tránsito intenso",
+      "revestimiento": "Látex satinado lavable institucional"
+    },
+    "esc_3": {
+      "nombre": "Escalera principal 3° Piso",
+      "piso": "3p",
+      "superficie_m2": 18.2,
+      "perimetro_ml": 17.5,
+      "altura_libre_m": 3.65,
+      "superficie_muros_m2": 63.9,
+      "solado": "Mosaico granítico compacto 40x40 cm tránsito intenso",
+      "revestimiento": "Látex satinado lavable institucional"
+    }
+  }
+}
