@@ -825,7 +825,9 @@ export function crearMotorTraficoGTA({
     };
 
     function prioridadVial(a) {
-        if (a.edge.isRing) return 3;
+        // _edgePrevio: durante el chequeo OBB de una transición, el auto que SALE del anillo conserva su prioridad de anillo
+        // (si no, al pasar a la arista de salida pierde el desempate contra el que espera en la entrada y ambos se traban)
+        if (a.edge.isRing || a._edgePrevio?.isRing) return 3;
         if (!GIROS_SECUNDARIOS.has(a.edge.id)) return 2;
         return 1; // Giros secundarios / salidas de playa tienen menor prioridad
     }
@@ -1293,9 +1295,10 @@ export function crearMotorTraficoGTA({
                     const entering = agents[j];
                     if (entering.edge.yieldRingEdge === edge.id) {
                         const remEnter = entering.edge.length - entering.s;
-                        // Solo cedo si el que entra está más cerca del punto de unión que yo: si yo ya estoy
-                        // encima de la unión, paso yo y él espera (orden único, sin esperas cruzadas).
-                        if (remEnter < 5.6 && (edge.length - ag.s) > remEnter + MARGEN_UNION_ANILLO) {
+                        // Solo cedo si el que entra está más cerca del punto de unión que yo (si yo ya estoy encima de la
+                        // unión, paso yo y él espera) y si realmente avanza: si está detenido (anillo lleno), esperarlo
+                        // traba la rotonda entera.
+                        if (remEnter < 5.6 && entering.v > 0.3 && (edge.length - ag.s) > remEnter + MARGEN_UNION_ANILLO) {
                             const mergeGap = (edge.length - ag.s) + (2.0 - remEnter) - CAR_LENGTH;
                             if (mergeGap < minGap) {
                                 minGap = Math.max(0.2, mergeGap);
@@ -1492,7 +1495,9 @@ export function crearMotorTraficoGTA({
 
             // 4. Verificación dura OBB SAT en 2D SOLO hacia adelante (impide penetrar al de adelante sin imantar al de adelante con el de atrás!)
             if (ag.s !== prevS || ag.edge !== prevEdge) {
+                ag._edgePrevio = prevEdge;
                 const hitOther = hayColisionConOtros(posActual.x, posActual.z, candHeading, ag, -0.10, -0.02, true);
+                ag._edgePrevio = null;
                 if (hitOther) {
                     if (ag.edge !== prevEdge) {
                         const curIdx = ag.edge.cars.indexOf(ag);
