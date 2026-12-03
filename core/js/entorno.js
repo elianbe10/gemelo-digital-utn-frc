@@ -255,6 +255,7 @@ export function construirEntornoCampus({ entorno, getTemaActual, incluirAutosDec
         reja: new THREE.MeshStandardMaterial({ color: 0x2f3540, roughness: 0.6, metalness: 0.5 }),
         luz: new THREE.MeshBasicMaterial({ color: 0xfff1b8 }),
         rayaCalle: new THREE.MeshBasicMaterial({ color: 0xeef0f2 }),
+        rayaAmarilla: new THREE.MeshBasicMaterial({ color: 0xfbbf24 }),
         auto: [0xC0392B, 0x2E6FD8, 0xE8E8EE, 0x2b2f3a, 0xF2B01E, 0x2b7a58].map(
             c => new THREE.MeshStandardMaterial({ color: c, roughness: 0.48, metalness: 0.32 })
         ),
@@ -402,17 +403,40 @@ export function construirEntornoCampus({ entorno, getTemaActual, incluirAutosDec
         mCalle.receiveShadow = true;
         entorno.add(mCalle);
 
-        // Línea divisoria central discontinua en Calle Maestro M. López (frena antes de entrar a la rotonda)
+        // Cordón chico central divisorio de hormigón en Calle Maestro M. López (z = 21.40, frena antes de la rotonda)
+        const xFinCordonML = xMaxVereda - 1.2;
+        const largoCordonCentralML = xFinCordonML - (xMinCalle + 1);
+        const xCentroCordonML = (xMinCalle + 1 + xFinCordonML) / 2;
+        const mCordonCentralML = new THREE.Mesh(
+            new THREE.BoxGeometry(largoCordonCentralML, 0.16, 0.34),
+            mats.cordon
+        );
+        mCordonCentralML.position.set(xCentroCordonML, yS + 0.08, 21.40);
+        mCordonCentralML.castShadow = true;
+        mCordonCentralML.receiveShadow = true;
+        entorno.add(mCordonCentralML);
+        const mPuntaCordonML = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.17, 0.17, 0.16, 12),
+            mats.cordon
+        );
+        mPuntaCordonML.position.set(xFinCordonML, yS + 0.08, 21.40);
+        mPuntaCordonML.castShadow = true;
+        entorno.add(mPuntaCordonML);
+
+        // Líneas discontinuas divisorias de los 2 carriles chicos por mano (z = 18.9 y z = 23.9)
         const xsRayas = [];
         for (let x = xMinCalle + 4; x < xMaxVereda - 3; x += 5.2) xsRayas.push(x);
-        const geoRaya = new THREE.PlaneGeometry(2.4, 0.18);
+        const geoRaya = new THREE.PlaneGeometry(2.2, 0.12);
         geoRaya.rotateX(-Math.PI / 2);
-        const instRayas = new THREE.InstancedMesh(geoRaya, mats.rayaCalle, xsRayas.length);
+        const instRayas = new THREE.InstancedMesh(geoRaya, mats.rayaCalle, xsRayas.length * 2);
         const m4Calle = new THREE.Matrix4();
-        xsRayas.forEach((x, idx) => {
-            m4Calle.makeTranslation(x, yS + 0.03, 21.4);
-            instRayas.setMatrixAt(idx, m4Calle);
-        });
+        let idxRayaML = 0;
+        for (const zCarril of [18.9, 23.9]) {
+            xsRayas.forEach((x) => {
+                m4Calle.makeTranslation(x, yS + 0.03, zCarril);
+                instRayas.setMatrixAt(idxRayaML++, m4Calle);
+            });
+        }
         entorno.add(instRayas);
 
         // Reja perimetral institucional UTN (en z = +11.55 m, con abertura real en Portón Guardia x=102..122)
@@ -469,7 +493,8 @@ export function construirEntornoCampus({ entorno, getTemaActual, incluirAutosDec
             const geoCab = new THREE.BoxGeometry(2.2, 0.65, 1.6);
             const posAutosX = [-68, -52, -35, -18, -4, 9, 23, 39];
             posAutosX.forEach((x, i) => {
-                const carrilZ = (i % 3 === 0) ? 23.6 : 18.2;
+                const carrilesML = [17.65, 20.15, 22.65, 25.15];
+                const carrilZ = carrilesML[i % carrilesML.length];
                 const g = new THREE.Group();
                 const cm = mats.auto[i % mats.auto.length];
                 const ch = new THREE.Mesh(geoCh, cm);
@@ -478,7 +503,7 @@ export function construirEntornoCampus({ entorno, getTemaActual, incluirAutosDec
                 cab.position.set(-0.2, 1.3, 0);
                 g.add(ch, cab);
                 g.position.set(x, yS + 0.02, carrilZ);
-                if (i % 3 === 0) g.rotation.y = Math.PI;
+                if (i % carrilesML.length >= 2) g.rotation.y = Math.PI;
                 entorno.add(g);
             });
         }
@@ -847,6 +872,72 @@ export function construirEntornoCampus({ entorno, getTemaActual, incluirAutosDec
         // Calzada de Av. Cruz Roja Argentina (extendida al Oeste pasando la Rotonda) y vereda norte frentista
         agregarSuperficieUV([[-3250, 4240], [4550, 4240], [4550, 4480], [-3250, 4480]], mats.calle, 0.015);
         agregarSuperficieUV([[-1910, 4170], [4550, 4170], [4550, 4240], [-1910, 4240]], mats.vereda, 0.022);
+
+        // Cordón chico central divisorio y carriles de Av. Cruz Roja Argentina (2 carriles chicos por mano)
+        {
+            const tramosCR = [
+                [-3220, -2325], // Tramo Oeste de la rotonda
+                [-1885,  4520]  // Tramo Este de la rotonda (frente a UTN)
+            ];
+            const rayasCR = [];
+            for (const [uA, uB] of tramosCR) {
+                // Cordón chico central de hormigón (v = 4360)
+                const p0 = uvAMundo(uA, 4360);
+                const p1 = uvAMundo(uB, 4360);
+                const len = Math.hypot(p1.x - p0.x, p1.z - p0.z);
+                const ang = Math.atan2(p1.z - p0.z, p1.x - p0.x);
+                const mCordonCR = new THREE.Mesh(
+                    new THREE.BoxGeometry(len, 0.16, 0.34),
+                    mats.cordon
+                );
+                mCordonCR.position.set((p0.x + p1.x) / 2, yS + 0.08, (p0.z + p1.z) / 2);
+                mCordonCR.rotation.y = -ang;
+                mCordonCR.castShadow = true;
+                mCordonCR.receiveShadow = true;
+                entorno.add(mCordonCR);
+
+                // Puntas redondeadas hacia la rotonda
+                const pPunta = (uA < -2500) ? p1 : p0;
+                const mPuntaCR = new THREE.Mesh(
+                    new THREE.CylinderGeometry(0.17, 0.17, 0.16, 12),
+                    mats.cordon
+                );
+                mPuntaCR.position.set(pPunta.x, yS + 0.08, pPunta.z);
+                mPuntaCR.castShadow = true;
+                entorno.add(mPuntaCR);
+
+                // Discontinuas divisorias de cada mano (v = 4300 y v = 4420), paso ~5.2 m (~110 px)
+                for (const vCarril of [4300, 4420]) {
+                    for (let u = uA + 40; u < uB - 40; u += 110) {
+                        const p0 = uvAMundo(u, vCarril);
+                        const p1 = uvAMundo(u + 46, vCarril);
+                        rayasCR.push({
+                            x: (p0.x + p1.x) / 2,
+                            z: (p0.z + p1.z) / 2,
+                            ang: Math.atan2(p1.z - p0.z, p1.x - p0.x)
+                        });
+                    }
+                }
+            }
+            if (rayasCR.length > 0) {
+                const geoRayaCR = new THREE.PlaneGeometry(2.2, 0.12);
+                geoRayaCR.rotateX(-Math.PI / 2);
+                const instCR = new THREE.InstancedMesh(geoRayaCR, mats.rayaCalle, rayasCR.length);
+                const qCR = new THREE.Quaternion();
+                const eCR = new THREE.Euler();
+                const sCR = new THREE.Vector3(1, 1, 1);
+                const posCR = new THREE.Vector3();
+                const m4CR = new THREE.Matrix4();
+                rayasCR.forEach((r, idx) => {
+                    posCR.set(r.x, yS + 0.03, r.z);
+                    eCR.set(0, -r.ang, 0);
+                    qCR.setFromEuler(eCR);
+                    m4CR.compose(posCR, qCR, sCR);
+                    instCR.setMatrixAt(idx, m4CR);
+                });
+                entorno.add(instCR);
+            }
+        }
 
         // --------------------------------------------------------------------
         // ROTONDA CHICA REAL (1 SOLO CARRIL): CRUCE M. LÓPEZ × AV. CRUZ ROJA

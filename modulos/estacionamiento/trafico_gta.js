@@ -200,94 +200,167 @@ export function crearMotorTraficoGTA({
         return [RX + Math.cos(a) * R_CARRIL, RZ + Math.sin(a) * R_CARRIL];
     };
 
-    // --- B) AV. CRUZ ROJA OESTE (Lado Av. Vélez Sársfield) ---
+    // --- B) AV. CRUZ ROJA OESTE (Lado Av. Vélez Sársfield - 2 carriles chicos por mano) ---
+    // Mano hacia Rotonda (carril derecho/exterior v=4450 y carril izquierdo/interior v=4390)
     addEdge('crw_in', [
-        uv(-3220, 4420),
-        uv(-2680, 4420),
-        uv(-2320, 4415),
+        uv(-3220, 4450),
+        uv(-2680, 4450),
+        uv(-2320, 4445),
         pNode(36.0)
     ], { speedLimit: 11.5, yieldRingEdge: 'ring_crwOut_crwIn', turnSignal: 1 });
 
+    addEdge('crw_in_L2', [
+        uv(-3220, 4390),
+        uv(-2680, 4390),
+        uv(-2320, 4390),
+        pNode(36.0)
+    ], { speedLimit: 11.8, yieldRingEdge: 'ring_crwOut_crwIn', turnSignal: 1 });
+
+    // Mano desde Rotonda hacia Oeste (carril derecho/exterior v=4270 y carril izquierdo/interior v=4330)
     addEdge('crw_out', [
         pNode(74.0),
-        uv(-2320, 4300),
-        uv(-2800, 4300),
-        uv(-3240, 4300)
+        uv(-2320, 4270),
+        uv(-2800, 4270),
+        uv(-3240, 4270)
     ], { speedLimit: 12.2, turnSignal: 1 });
 
-    // --- C) AV. CRUZ ROJA ESTE (Frente a UTN / Garita Cruz Roja) ---
+    addEdge('crw_out_L2', [
+        pNode(74.0),
+        uv(-2320, 4330),
+        uv(-2800, 4330),
+        uv(-3240, 4330)
+    ], { speedLimit: 12.5, turnSignal: 1 });
+
+    // --- C) AV. CRUZ ROJA ESTE (Frente a UTN / Garita Cruz Roja - 2 carriles chicos por mano) ---
+    // Mano hacia Rotonda: carril derecho v=4270 (ingreso UTN CR-2 + pasante) y carril izquierdo v=4330 (pasante)
     addEdge('cre_west_1', [
-        uv(4480, 4305),
-        uv(3650, 4305),
-        uv(3060, 4305)
+        uv(4480, 4270),
+        uv(3650, 4270),
+        uv(3060, 4270)
     ], { speedLimit: 12.0, queueKey: 'CR_IN' });
 
     addEdge('cre_west_2', [
-        uv(3060, 4305),
-        uv(2620, 4305),
-        uv(1200, 4305),
-        uv(-600, 4305),
-        uv(-1910, 4305),
+        uv(3060, 4270),
+        uv(2620, 4270),
+        uv(1200, 4270),
+        uv(-600, 4270),
+        uv(-1910, 4270),
         pNode(216.0)
     ], { speedLimit: 11.5, yieldRingEdge: 'ring_creOut_creIn' });
 
-    // Mano Rotonda -> Este (carril exterior v=4420)
+    addEdge('cre_west_1_L2', [
+        uv(4480, 4330),
+        uv(3650, 4330),
+        uv(3060, 4330)
+    ], { speedLimit: 12.4 });
+
+    addEdge('cre_west_2_L2', [
+        uv(3060, 4330),
+        uv(2620, 4330),
+        uv(1200, 4330),
+        uv(-600, 4330),
+        uv(-1910, 4330),
+        pNode(216.0)
+    ], { speedLimit: 11.8, yieldRingEdge: 'ring_creOut_creIn' });
+
+    // Mano Rotonda -> Este: 2 carriles chicos pasantes (izquierdo v=4390 y derecho v=4450; cordón central impide giro izq a CR-2)
     addEdge('cre_east_1', [
         pNode(254.0),
-        uv(-1910, 4420),
-        uv(-400, 4420),
-        uv(1400, 4420),
-        uv(2775, 4420)
+        uv(-1910, 4450),
+        uv(-400, 4450),
+        uv(1400, 4450),
+        uv(2775, 4450)
     ], { speedLimit: 12.2 });
 
-    addEdge('cre_east_to_cr2', [
-        uv(2775, 4420),
-        uv(2865, 4330),
-        uv(2895, 4235)
-    ], { speedLimit: 6.2, turnSignal: -1, queueKey: 'CR_IN' });
+    addEdge('cre_east_1_L2', [
+        pNode(254.0),
+        uv(-1910, 4390),
+        uv(-400, 4390),
+        uv(1400, 4390),
+        uv(2775, 4390)
+    ], { speedLimit: 12.4 });
 
     addEdge('cre_east_2', [
-        uv(2775, 4420),
-        uv(3600, 4420),
-        uv(4500, 4420)
+        uv(2775, 4450),
+        uv(3600, 4450),
+        uv(4500, 4450)
     ], { speedLimit: 12.8 });
 
-    // --- D) CALLE MAESTRO MARCELO LÓPEZ (Entre x=-114 y la Rotonda chica x=184) ---
+    addEdge('cre_east_2_L2', [
+        uv(2775, 4390),
+        uv(3600, 4390),
+        uv(4500, 4390)
+    ], { speedLimit: 13.0 });
+
+    // --- D) CALLE MAESTRO MARCELO LÓPEZ (Entre x=-114 y Rotonda x=184 - 2 carriles chicos por mano) ---
+    // Mano Rotonda -> Norte: carril derecho z=17.65 (ingreso UTN + pasante) y carril izquierdo z=20.15 (pasante)
     addEdge('ml_north_from_rot', [
         pNode(200.0),
-        [179.0, 19.0],
-        [156.0, 18.9],
-        [134.0, 18.9],
-        [118.5, 18.9]
+        [179.0, 17.8],
+        [156.0, 17.65],
+        [134.0, 17.65],
+        [118.5, 17.65]
     ], { speedLimit: 9.2, queueKey: 'ML_STREET_IN' });
 
     addEdge('ml_north_to_end', [
-        [118.5, 18.9],
-        [96.0, 18.9],
-        [30.0, 18.9],
-        [-50.0, 18.9],
-        [-114.0, 18.9]
+        [118.5, 17.65],
+        [96.0, 17.65],
+        [30.0, 17.65],
+        [-50.0, 17.65],
+        [-114.0, 17.65]
     ], { speedLimit: 11.8 });
 
+    addEdge('ml_north_from_rot_L2', [
+        pNode(200.0),
+        [179.0, 20.15],
+        [156.0, 20.15],
+        [134.0, 20.15],
+        [118.5, 20.15]
+    ], { speedLimit: 9.6 });
+
+    addEdge('ml_north_to_end_L2', [
+        [118.5, 20.15],
+        [96.0, 20.15],
+        [30.0, 20.15],
+        [-50.0, 20.15],
+        [-114.0, 20.15]
+    ], { speedLimit: 12.2 });
+
+    // Mano Norte -> Rotonda: carril derecho z=25.15 (pasante) y carril izquierdo z=22.65 (giro UTN + pasante)
     addEdge('ml_south_1', [
-        [-114.0, 23.9],
-        [-30.0, 23.9],
-        [55.0, 23.9],
-        [104.0, 23.9]
+        [-114.0, 25.15],
+        [-30.0, 25.15],
+        [55.0, 25.15],
+        [104.0, 25.15]
     ], { speedLimit: 11.5 });
 
     addEdge('ml_south_2', [
-        [104.0, 23.9],
-        [120.0, 23.9],
-        [156.0, 23.9],
-        [179.0, 23.8],
+        [104.0, 25.15],
+        [120.0, 25.15],
+        [156.0, 25.15],
+        [179.0, 25.0],
         pNode(160.0)
     ], { speedLimit: 10.2, yieldRingEdge: 'ring_mlOut_mlIn' });
 
-    // --- E) GARITA MAESTRO LÓPEZ (ML-1 y ML-2 Reversibles con Doble Barrera y Cámara ALPR Frontal) ---
-    // Entrada por ML-1 desde Rotonda (frena en Loop lado Calle u=-450, frente a Cámara C5 y Barrera IN u=-360)
+    addEdge('ml_south_1_L2', [
+        [-114.0, 22.65],
+        [-30.0, 22.65],
+        [55.0, 22.65],
+        [104.0, 22.65]
+    ], { speedLimit: 11.8 });
+
+    addEdge('ml_south_2_L2', [
+        [104.0, 22.65],
+        [120.0, 22.65],
+        [156.0, 22.65],
+        [179.0, 22.65],
+        pNode(160.0)
+    ], { speedLimit: 10.5, yieldRingEdge: 'ring_mlOut_mlIn' });
+
+    // --- E) GARITA MAESTRO LÓPEZ (ML-1 y ML-2 Reversibles, respetando cordón chico central en z=21.40) ---
+    // Solo se ingresa viniendo desde la Rotonda (mano z < 21.40); prohibido cruzar el cordón desde la mano opuesta.
     addEdge('ml1_in_from_rot', [
-        [118.5, 18.9],
+        [118.5, 17.65],
         [113.2, 13.0],
         uv(-750, 3110),
         uv(-580, 3110),
@@ -296,20 +369,9 @@ export function crearMotorTraficoGTA({
         uv(-60, 3110)
     ], { speedLimit: 6.8, gateId: 'ML-1', loopPt: uv(-450, 3110), turnSignal: 1, queueKey: 'ML1_IN' });
 
-    // Entrada por ML-1 viniendo desde el Norte
-    addEdge('ml1_in_from_north', [
-        [104.0, 23.9],
-        [109.0, 15.0],
-        uv(-750, 3110),
-        uv(-580, 3110),
-        uv(-450, 3110), // Loop ML-1 IN
-        uv(-180, 3110),
-        uv(-60, 3110)
-    ], { speedLimit: 6.4, gateId: 'ML-1', loopPt: uv(-450, 3110), turnSignal: -1, queueKey: 'ML1_IN' });
-
-    // Entrada por ML-2 (2ª Entrada paralela habilitada en Modo 3-1 Pico 08:00!)
+    // Entrada por ML-2 (2ª Entrada paralela habilitada únicamente en Modo 3-1 Pico 08:00!)
     addEdge('ml2_in_from_rot', [
-        [118.5, 18.9],
+        [118.5, 20.15],
         [109.5, 14.5],
         uv(-730, 3005),
         uv(-570, 3005),
@@ -317,16 +379,6 @@ export function crearMotorTraficoGTA({
         uv(-180, 3005),
         uv(-60, 3005)
     ], { speedLimit: 6.8, gateId: 'ML-2', loopPt: uv(-450, 3005), turnSignal: 1, queueKey: 'ML2_IN' });
-
-    addEdge('ml2_in_from_north', [
-        [104.0, 23.9],
-        [105.5, 14.0],
-        uv(-730, 3005),
-        uv(-570, 3005),
-        uv(-450, 3005), // Loop ML-2 IN
-        uv(-180, 3005),
-        uv(-60, 3005)
-    ], { speedLimit: 6.4, gateId: 'ML-2', loopPt: uv(-450, 3005), turnSignal: -1, queueKey: 'ML2_IN' });
 
     // Distribución interna post-barrera Maestro López hacia Playas (Cubierto o Frontal)
     addEdge('ml_inside_to_cubierto', [
@@ -369,39 +421,33 @@ export function crearMotorTraficoGTA({
         [110.5, 11.8]
     ], { speedLimit: 7.0, gateId: 'ML-1', loopPt: uv(-90, 3110), queueKey: 'ML1_OUT' });
 
-    // Incorporación desde salida ML a Calle Maestro López (espera en z=11.8 detrás de la vereda, sin invadir z=18.9!)
-    addEdge('ml_exit_to_rot', [
-        [108.5, 11.8],
-        [112.0, 15.2],
-        [120.0, 23.6],
-        [148.0, 23.9],
-        [178.0, 23.8],
-        pNode(160.0)
-    ], { speedLimit: 8.5, yieldRingEdge: 'ring_mlOut_mlIn', turnSignal: -1 });
-
-    addEdge('ml_exit_to_north', [
-        [108.5, 11.8],
-        [103.0, 18.6],
-        [40.0, 18.9],
-        [-114.0, 18.9]
+    // Salida de Garita Maestro López: el cordón chico central (z=21.40) impide doblar hacia la Rotonda;
+    // TODOS los vehículos doblan únicamente a la derecha (sentido Norte, hacia x=-114) usando los 2 carriles chicos.
+    addEdge('ml2_exit_to_north', [
+        [106.5, 11.8],
+        [101.0, 17.4],
+        [84.0, 17.65],
+        [30.0, 17.65],
+        [-114.0, 17.65]
     ], { speedLimit: 10.5, turnSignal: 1 });
 
-    // --- F) GARITA AV. CRUZ ROJA (CR-2 y CR-1 con Doble Barrera y Cámara ALPR Frontal) ---
+    addEdge('ml1_exit_to_north', [
+        [110.5, 11.8],
+        [104.5, 19.8],
+        [84.0, 20.15],
+        [30.0, 20.15],
+        [-114.0, 20.15]
+    ], { speedLimit: 10.8, turnSignal: 1 });
+
+    // --- F) GARITA AV. CRUZ ROJA (CR-2 entrada derecha y CR-1 salida derecha hacia Rotonda, respetando cordón central) ---
     addEdge('cr2_in_from_east', [
-        uv(3060, 4305),
-        uv(2920, 4265),
+        uv(3060, 4270),
+        uv(2920, 4240),
         uv(2895, 4200),
         uv(2895, 4115), // Loop CR-2 IN (frente a C3 y barrera v=4025)
         uv(2895, 3835),
         uv(2895, 3560)
     ], { speedLimit: 6.6, gateId: 'CR-2', loopPt: uv(2895, 4115), turnSignal: 1, queueKey: 'CR_IN' });
-
-    addEdge('cr2_in_from_rot', [
-        uv(2895, 4255),
-        uv(2895, 4115), // Loop CR-2 IN
-        uv(2895, 3835),
-        uv(2895, 3560)
-    ], { speedLimit: 6.6, gateId: 'CR-2', loopPt: uv(2895, 4115), queueKey: 'CR_IN' });
 
     // Ramas internas post-barrera Cruz Roja (manos separadas: ingreso por v=3475, egreso por v=3605)
     addEdge('cr_inside_to_frontal', [
@@ -454,19 +500,12 @@ export function crearMotorTraficoGTA({
 
     addEdge('cr1_exit_to_rot', [
         uv(2775, 4155),
-        uv(2620, 4305),
-        uv(1200, 4305),
-        uv(-600, 4305),
-        uv(-1910, 4305),
+        uv(2620, 4270),
+        uv(1200, 4270),
+        uv(-600, 4270),
+        uv(-1910, 4270),
         pNode(216.0)
     ], { speedLimit: 11.0, yieldRingEdge: 'ring_creOut_creIn', turnSignal: 1 });
-
-    addEdge('cr1_exit_to_east', [
-        uv(2775, 4155),
-        uv(2880, 4420),
-        uv(3700, 4420),
-        uv(4500, 4420)
-    ], { speedLimit: 11.8, turnSignal: -1 });
 
     // ========================================================================
     // 2. GEOMETRÍA Y MATERIALES COMPARTIDOS DE VEHÍCULOS 3D (4 CARROCERÍAS GTA)
@@ -612,92 +651,124 @@ export function crearMotorTraficoGTA({
     // ========================================================================
     function elegirCarrilEntradaML() {
         if (getOrientacion() === '3-1') {
-            // Balanceo inteligente en vivo al carril con menos cola (como un conductor real viendo las dos filas)
-            const c1 = edges.ml1_in_from_rot.cars.length + edges.ml1_in_from_north.cars.length;
-            const c2 = edges.ml2_in_from_rot.cars.length + edges.ml2_in_from_north.cars.length;
+            // Balanceo inteligente en vivo al carril con menos cola (incluyendo aproximación en calle)
+            const c1 = edges.ml1_in_from_rot.cars.length + edges.ml_north_from_rot.cars.length;
+            const c2 = edges.ml2_in_from_rot.cars.length + edges.ml_north_from_rot_L2.cars.length;
             return c2 < c1 ? 'ML2' : 'ML1';
         }
         return 'ML1';
     }
 
-    // Generadores de secuencias de aristas (rutas reales de punta a punta)
+    // Generadores de secuencias de aristas (respetan 100% el cordón chico central y la orientación 2-2 / 3-1 / 1-3)
     function construirRuta(tipoRuta) {
-        switch (tipoRuta) {
-            // --- TRÁNSITO URBANO PASANTE (Cruza la rotonda y sale por otra arteria) ---
-            case 'PASANTE_OESTE_A_ESTE':
-                return ['crw_in', 'ring_crwIn_creOut', 'cre_east_1', 'cre_east_2'];
-            case 'PASANTE_OESTE_A_NORTE':
-                return ['crw_in', 'ring_crwIn_creOut', 'ring_creOut_creIn', 'ring_creIn_mlOut', 'ml_north_from_rot', 'ml_north_to_end'];
-            case 'PASANTE_ESTE_A_OESTE':
-                return ['cre_west_1', 'cre_west_2', 'ring_creIn_mlOut', 'ring_mlOut_mlIn', 'ring_mlIn_crwOut', 'crw_out'];
-            case 'PASANTE_ESTE_A_NORTE':
-                return ['cre_west_1', 'cre_west_2', 'ring_creIn_mlOut', 'ml_north_from_rot', 'ml_north_to_end'];
-            case 'PASANTE_NORTE_A_OESTE':
-                return ['ml_south_1', 'ml_south_2', 'ring_mlIn_crwOut', 'crw_out'];
-            case 'PASANTE_NORTE_A_ESTE':
-                return ['ml_south_1', 'ml_south_2', 'ring_mlIn_crwOut', 'ring_crwOut_crwIn', 'ring_crwIn_creOut', 'cre_east_1', 'cre_east_2'];
+        const ori = getOrientacion();
+        const lCRWIn  = edges.crw_in_L2.cars.length <= edges.crw_in.cars.length ? 'crw_in_L2' : 'crw_in';
+        const lCRWOut = edges.crw_out_L2.cars.length <= edges.crw_out.cars.length ? 'crw_out_L2' : 'crw_out';
+        const lCRE1   = edges.cre_east_1_L2.cars.length <= edges.cre_east_1.cars.length ? ['cre_east_1_L2', 'cre_east_2_L2'] : ['cre_east_1', 'cre_east_2'];
+        const lCREW   = edges.cre_west_1_L2.cars.length <= edges.cre_west_1.cars.length ? ['cre_west_1_L2', 'cre_west_2_L2'] : ['cre_west_1', 'cre_west_2'];
+        const lMLN    = edges.ml_north_from_rot_L2.cars.length <= edges.ml_north_from_rot.cars.length ? ['ml_north_from_rot_L2', 'ml_north_to_end_L2'] : ['ml_north_from_rot', 'ml_north_to_end'];
+        const lMLS    = edges.ml_south_1_L2.cars.length <= edges.ml_south_1.cars.length ? ['ml_south_1_L2', 'ml_south_2_L2'] : ['ml_south_1', 'ml_south_2'];
 
-            // --- INGRESOS A LA UTN POR MAESTRO LÓPEZ (Atravesando la Rotonda o desde el Norte) ---
-            case 'UTN_IN_DESDE_OESTE_A_ML': {
+        // En Modo 1-3 (ML-1 y ML-2 son AMBAS SALIDAS), prohibido ingresar por Maestro López -> entra por CR-2 (Entrada Única)
+        if (ori === '1-3' && (
+            tipoRuta === 'UTN_IN_DESDE_OESTE_A_ML' ||
+            tipoRuta === 'UTN_IN_DESDE_CR_ESTE_A_ML' ||
+            tipoRuta === 'UTN_IN_DESDE_NORTE_A_ML' ||
+            tipoRuta === 'UTN_IN_DESDE_OESTE_ROT_A_CR2'
+        )) {
+            tipoRuta = 'UTN_IN_DESDE_ESTE_A_CR2';
+        }
+        // En Modo 3-1 (ML-1 y ML-2 son AMBAS ENTRADAS), prohibido salir por Maestro López -> sale por CR-1 (Salida Única)
+        if (ori === '3-1' && tipoRuta === 'UTN_OUT_ML') {
+            tipoRuta = 'UTN_OUT_CR1';
+        }
+
+        switch (tipoRuta) {
+            // --- TRÁNSITO URBANO PASANTE (Cruza la rotonda y sale por otra arteria, usando los 2 carriles) ---
+            case 'PASANTE_OESTE_A_ESTE':
+                return [lCRWIn, 'ring_crwIn_creOut', ...lCRE1];
+            case 'PASANTE_OESTE_A_NORTE':
+                return [lCRWIn, 'ring_crwIn_creOut', 'ring_creOut_creIn', 'ring_creIn_mlOut', ...lMLN];
+            case 'PASANTE_ESTE_A_OESTE':
+                return [...lCREW, 'ring_creIn_mlOut', 'ring_mlOut_mlIn', 'ring_mlIn_crwOut', lCRWOut];
+            case 'PASANTE_ESTE_A_NORTE':
+                return [...lCREW, 'ring_creIn_mlOut', ...lMLN];
+            case 'PASANTE_NORTE_A_OESTE':
+                return [...lMLS, 'ring_mlIn_crwOut', lCRWOut];
+            case 'PASANTE_NORTE_A_ESTE':
+                return [...lMLS, 'ring_mlIn_crwOut', 'ring_crwOut_crwIn', 'ring_crwIn_creOut', ...lCRE1];
+
+            // --- INGRESOS A LA UTN POR MAESTRO LÓPEZ (Siempre desde la Rotonda por el cordón central) ---
+            case 'UTN_IN_DESDE_OESTE_A_ML':
+            case 'UTN_IN_DESDE_OESTE_ROT_A_CR2': {
                 const ml = elegirCarrilEntradaML();
+                const streetEdge = ml === 'ML2' ? 'ml_north_from_rot_L2' : 'ml_north_from_rot';
                 const inEdge = ml === 'ML2' ? 'ml2_in_from_rot' : 'ml1_in_from_rot';
                 const dest = Math.random() < 0.35 ? 'ml_inside_to_cubierto' : 'ml_inside_to_frontal';
-                return ['crw_in', 'ring_crwIn_creOut', 'ring_creOut_creIn', 'ring_creIn_mlOut', 'ml_north_from_rot', inEdge, dest];
+                return [lCRWIn, 'ring_crwIn_creOut', 'ring_creOut_creIn', 'ring_creIn_mlOut', streetEdge, inEdge, dest];
             }
             case 'UTN_IN_DESDE_CR_ESTE_A_ML': {
                 const ml = elegirCarrilEntradaML();
+                const streetEdge = ml === 'ML2' ? 'ml_north_from_rot_L2' : 'ml_north_from_rot';
                 const inEdge = ml === 'ML2' ? 'ml2_in_from_rot' : 'ml1_in_from_rot';
-                return ['cre_west_1', 'cre_west_2', 'ring_creIn_mlOut', 'ml_north_from_rot', inEdge, 'ml_inside_to_frontal'];
+                return ['cre_west_1', 'cre_west_2', 'ring_creIn_mlOut', streetEdge, inEdge, 'ml_inside_to_frontal'];
             }
             case 'UTN_IN_DESDE_NORTE_A_ML': {
+                // Por el cordón chico central, quien baja por Maestro López debe girar en la Rotonda para ingresar a derecha
                 const ml = elegirCarrilEntradaML();
-                const inEdge = ml === 'ML2' ? 'ml2_in_from_north' : 'ml1_in_from_north';
+                const streetEdge = ml === 'ML2' ? 'ml_north_from_rot_L2' : 'ml_north_from_rot';
+                const inEdge = ml === 'ML2' ? 'ml2_in_from_rot' : 'ml1_in_from_rot';
                 const dest = Math.random() < 0.4 ? 'ml_inside_to_cubierto' : 'ml_inside_to_frontal';
-                return ['ml_south_1', inEdge, dest];
+                return [
+                    ...lMLS,
+                    'ring_mlIn_crwOut',
+                    'ring_crwOut_crwIn',
+                    'ring_crwIn_creOut',
+                    'ring_creOut_creIn',
+                    'ring_creIn_mlOut',
+                    streetEdge,
+                    inEdge,
+                    dest
+                ];
             }
 
-            // --- INGRESOS A LA UTN POR GARITA AV. CRUZ ROJA (CR-2) ---
+            // --- INGRESOS A LA UTN POR GARITA AV. CRUZ ROJA (CR-2, mano derecha Este -> Rotonda) ---
             case 'UTN_IN_DESDE_ESTE_A_CR2': {
                 const r = Math.random();
                 const dest = r < 0.45 ? 'cr_inside_to_frontal' : (r < 0.82 ? 'cr_inside_to_este' : 'cr_inside_to_norte');
                 return ['cre_west_1', 'cr2_in_from_east', dest];
             }
-            case 'UTN_IN_DESDE_OESTE_ROT_A_CR2': {
-                const dest = Math.random() < 0.5 ? 'cr_inside_to_este' : 'cr_inside_to_frontal';
-                return ['crw_in', 'ring_crwIn_creOut', 'cre_east_1', 'cre_east_to_cr2', 'cr2_in_from_rot', dest];
-            }
 
             // --- EGRESOS DESDE LAS PLAYAS INTERNAS DEL CAMPUS HACIA LA CIUDAD ---
             case 'UTN_OUT_ML': {
-                const ori = getOrientacion();
+                // En 2-2 solo sale por ML-2; en 1-3 sale por ML-1 y ML-2.
+                // Por el cordón chico central, SIEMPRE doblan a derecha (sentido Norte, alejándose de la rotonda).
                 let laneOut = 'ml2_out_approach';
                 if (ori === '1-3') {
                     laneOut = edges.ml1_out_approach.cars.length <= edges.ml2_out_approach.cars.length
                         ? 'ml1_out_approach'
                         : 'ml2_out_approach';
                 }
-                if (Math.random() < 0.72) {
-                    // Sale hacia la Rotonda y toma Cruz Roja Oeste o Este
-                    const postRot = Math.random() < 0.55
-                        ? ['ring_mlIn_crwOut', 'crw_out']
-                        : ['ring_mlIn_crwOut', 'ring_crwOut_crwIn', 'ring_crwIn_creOut', 'cre_east_1', 'cre_east_2'];
-                    return [laneOut, 'ml_exit_to_rot', ...postRot];
-                }
-                return [laneOut, 'ml_exit_to_north'];
+                const exitNorth = laneOut === 'ml1_out_approach' ? 'ml1_exit_to_north' : 'ml2_exit_to_north';
+                return [laneOut, exitNorth];
             }
             case 'UTN_OUT_CR1': {
+                // Por el cordón central de Av. Cruz Roja, CR-1 SIEMPRE sale a derecha hacia la Rotonda,
+                // y desde la Rotonda distribuye a M. López Norte, Cruz Roja Oeste o retorna hacia Cruz Roja Este.
                 const orig = Math.random() < 0.28 ? ['cr1_out_from_norte', 'cr1_out_gate'] : ['cr1_out_from_frontal', 'cr1_out_gate'];
-                if (Math.random() < 0.62) {
-                    // Sale hacia la Rotonda
-                    const postRot = Math.random() < 0.5
-                        ? ['ring_creIn_mlOut', 'ml_north_from_rot', 'ml_north_to_end']
-                        : ['ring_creIn_mlOut', 'ring_mlOut_mlIn', 'ring_mlIn_crwOut', 'crw_out'];
-                    return [...orig, 'cr1_exit_to_rot', ...postRot];
+                const r = Math.random();
+                let postRot;
+                if (r < 0.35) {
+                    postRot = ['ring_creIn_mlOut', ...lMLN];
+                } else if (r < 0.70) {
+                    postRot = ['ring_creIn_mlOut', 'ring_mlOut_mlIn', 'ring_mlIn_crwOut', lCRWOut];
+                } else {
+                    postRot = ['ring_creIn_mlOut', 'ring_mlOut_mlIn', 'ring_mlIn_crwOut', 'ring_crwOut_crwIn', 'ring_crwIn_creOut', ...lCRE1];
                 }
-                return [...orig, 'cr1_exit_to_east'];
+                return [...orig, 'cr1_exit_to_rot', ...postRot];
             }
             default:
-                return ['crw_in', 'ring_crwIn_creOut', 'cre_east_1', 'cre_east_2'];
+                return [lCRWIn, 'ring_crwIn_creOut', ...lCRE1];
         }
     }
 
@@ -842,28 +913,86 @@ export function crearMotorTraficoGTA({
         }
     }
 
-    // Rebalanceo en vivo al cambiar orientación 2-2 / 3-1 / 1-3 (como conductores reales viendo abrirse un carril)
+    // Rebalanceo en vivo al cambiar orientación 2-2 / 3-1 / 1-3 (cero choques de frente en carriles reversibles)
     function reevaluarOrientacionEnVivo(modo) {
+        // 1) Despejar de inmediato cualquier vehículo que estuviera pisando un carril de garita que acaba de invertir su mano
+        const carrilesInvertidos = modo === '3-1'
+            ? new Set(['ml1_out_approach', 'ml2_out_approach'])
+            : (modo === '1-3'
+                ? new Set(['ml1_in_from_rot', 'ml2_in_from_rot'])
+                : new Set(['ml2_in_from_rot', 'ml1_out_approach']));
+
+        for (const ag of [...agents]) {
+            if (carrilesInvertidos.has(ag.edge.id)) {
+                removeAgent(ag);
+            }
+        }
+
+        // 2) Re-rutear en vivo a los conductores que vienen en camino por la rotonda o Maestro López
         let toggle = 0;
         for (const ag of agents) {
             if (!ag.esUTN) continue;
-            // Autos yendo hacia Maestro López que aún están en la rotonda o en ml_north_from_rot / ml_south_1
-            const nextEdgeId = ag.route[ag.routeIdx + 1];
-            if (modo === '3-1') {
-                if (nextEdgeId === 'ml1_in_from_rot' && (toggle++ % 2 === 1)) {
-                    ag.route[ag.routeIdx + 1] = 'ml2_in_from_rot';
-                } else if (nextEdgeId === 'ml1_in_from_north' && (toggle++ % 2 === 1)) {
-                    ag.route[ag.routeIdx + 1] = 'ml2_in_from_north';
-                }
-            } else {
-                // Si se cierra ML-2 como entrada (pasa a 2-2 o 1-3), los que aún no entraron al carril vuelven a ML-1
-                if (nextEdgeId === 'ml2_in_from_rot') {
-                    ag.route[ag.routeIdx + 1] = 'ml1_in_from_rot';
-                } else if (nextEdgeId === 'ml2_in_from_north') {
-                    ag.route[ag.routeIdx + 1] = 'ml1_in_from_north';
+
+            // Buscar si en los próximos tramos de su ruta iba a doblar a ML-1 o ML-2
+            let idxGateIn = -1;
+            for (let k = ag.routeIdx + 1; k < ag.route.length; k++) {
+                if (ag.route[k] === 'ml1_in_from_rot' || ag.route[k] === 'ml2_in_from_rot') {
+                    idxGateIn = k;
+                    break;
                 }
             }
+            if (idxGateIn === -1) continue;
+
+            if (modo === '3-1') {
+                const usarML2 = (toggle++ % 2 === 1);
+                ag.route[idxGateIn] = usarML2 ? 'ml2_in_from_rot' : 'ml1_in_from_rot';
+                if (idxGateIn - 1 > ag.routeIdx) {
+                    ag.route[idxGateIn - 1] = usarML2 ? 'ml_north_from_rot_L2' : 'ml_north_from_rot';
+                } else if (usarML2 && ag.edge.id === 'ml_north_from_rot') {
+                    // Cambio físico en vivo al 2° carril chico de Maestro López si hay hueco lateral
+                    const eL2 = edges.ml_north_from_rot_L2;
+                    const sL2 = Math.min(eL2.length - 0.5, ag.s);
+                    const pL2 = eL2.sample(sL2);
+                    if (!hayColisionConOtros(pL2.x, pL2.z, pL2.ang, ag, 0.35, 0.08)) {
+                        const iOld = ag.edge.cars.indexOf(ag);
+                        if (iOld !== -1) ag.edge.cars.splice(iOld, 1);
+                        ag.edge = eL2;
+                        ag.route[ag.routeIdx] = 'ml_north_from_rot_L2';
+                        ag.s = sL2;
+                        ag.wx = pL2.x;
+                        ag.wz = pL2.z;
+                        ag.heading = pL2.ang;
+                        ag.visuals.group.position.set(pL2.x, 0, pL2.z);
+                        ag.visuals.group.rotation.y = pL2.ang;
+                        eL2.cars.push(ag);
+                        eL2.cars.sort((a, b) => a.s - b.s);
+                    }
+                }
+            } else if (modo === '2-2') {
+                ag.route[idxGateIn] = 'ml1_in_from_rot';
+                if (idxGateIn - 1 > ag.routeIdx && ag.route[idxGateIn - 1] === 'ml_north_from_rot_L2') {
+                    ag.route[idxGateIn - 1] = 'ml_north_from_rot';
+                }
+            } else if (modo === '1-3') {
+                // En 1-3 AMBOS carriles de Maestro López son SALIDA: quien venía por la calle sigue derecho hacia el Norte
+                const prevId = ag.route[idxGateIn - 1];
+                const contNorth = prevId === 'ml_north_from_rot_L2' ? 'ml_north_to_end_L2' : 'ml_north_to_end';
+                ag.route = [...ag.route.slice(0, idxGateIn), contNorth];
+                ag.esUTN = false;
+                ag.esIngreso = false;
+            }
         }
+
+        // En 1-3 (Egreso), asegurar flujo visible saliendo por ambos carriles de Maestro López hacia el Norte
+        if (modo === '1-3' && (edges.ml1_out_approach.cars.length + edges.ml2_out_approach.cars.length) < 2) {
+            encolarRafaga([
+                { ruta: 'UTN_OUT_ML' },
+                { ruta: 'UTN_OUT_ML' },
+                { ruta: 'UTN_OUT_ML' },
+                { ruta: 'UTN_OUT_ML' }
+            ], 0.45);
+        }
+
         notificarMetricas();
     }
 
@@ -917,15 +1046,11 @@ export function crearMotorTraficoGTA({
         return false;
     }
 
-    // Verifica si un vehículo saliendo del campus o doblando a la izquierda debe ceder el paso a la arteria principal (antes de pisar el carril opuesto)
+    // Verifica si un vehículo saliendo del campus debe ceder el paso antes de incorporarse a derecha en su mano
     const GIROS_SECUNDARIOS = new Set([
-        'ml_exit_to_rot',
-        'ml_exit_to_north',
-        'ml1_in_from_north',
-        'ml2_in_from_north',
-        'cr1_exit_to_east',
-        'cr1_exit_to_rot',
-        'cre_east_to_cr2'
+        'ml1_exit_to_north',
+        'ml2_exit_to_north',
+        'cr1_exit_to_rot'
     ]);
 
     function debeCederPasoEnCruceT(agent) {
@@ -1337,9 +1462,11 @@ export function crearMotorTraficoGTA({
             }
         }
 
-        // Medir el spillback físico real en Maestro López y el Anillo de la Rotonda
-        const detenidosEnMLCalle = edges.ml_north_from_rot.cars.filter(c => c.v < 1.2).length;
-        const detenidosAccesoRot = ['crw_in', 'cre_west_2', 'ml_south_2', 'ml_exit_to_rot']
+        // Medir el spillback físico real en los 2 carriles chicos de Maestro López y el Anillo de la Rotonda
+        const detenidosEnMLCalle =
+            edges.ml_north_from_rot.cars.filter(c => c.v < 1.2).length +
+            edges.ml_north_from_rot_L2.cars.filter(c => c.v < 1.2).length;
+        const detenidosAccesoRot = ['crw_in', 'crw_in_L2', 'cre_west_2', 'cre_west_2_L2', 'ml_south_2', 'ml_south_2_L2']
             .reduce((acc, id) => acc + edges[id].cars.filter(c => c.v < 0.6 && c.waitTime > 2.0).length, 0);
 
         // Solo marcar COLAPSO / GRIDLOCK cuando de verdad hay autos clavados en el anillo por spillback de Maestro López
@@ -1412,43 +1539,58 @@ export function crearMotorTraficoGTA({
         simPaused = false;
 
         if (tipo === 'in') {
-            // Limpiar agentes previos en tramos de acceso ML para formar el escenario limpio e inmediato
-            const mlMode = elegirCarrilEntradaML();
-            const mlInEdgeId = mlMode === 'ML2' ? 'ml2_in_from_rot' : 'ml1_in_from_rot';
-            const mlLoopS = edges[mlInEdgeId].stopOffset || 35;
-
-            // 5 autos formando cola desde el Loop de Maestro López hasta el Portón Guardia
-            for (let k = 0; k < 5; k++) {
-                const sPos = mlLoopS - k * (CAR_LENGTH + MIN_GAP + 0.5);
-                if (sPos > 1) {
-                    spawnAgent('UTN_IN_DESDE_OESTE_A_ML', {
-                        customRoute: [mlInEdgeId, 'ml_inside_to_frontal'],
-                        sOffset: sPos,
-                        initialSpeed: 0.5,
-                        profileType: k < 2 ? 3 : 2, // Sin saldo / Visitante adelante -> demora real de ticket QR!
-                        directPlace: true
-                    });
+            const ori = getOrientacion();
+            if (ori !== '1-3') {
+                // Poblar cola de entrada en Maestro López respetando orientación (2-2 = solo ML-1; 3-1 = ML-1 + ML-2)
+                const ml1LoopS = edges.ml1_in_from_rot.stopOffset || 35;
+                const ml2LoopS = edges.ml2_in_from_rot.stopOffset || 35;
+                for (let k = 0; k < 5; k++) {
+                    const useML2 = (ori === '3-1' && k % 2 === 1);
+                    const edgeId = useML2 ? 'ml2_in_from_rot' : 'ml1_in_from_rot';
+                    const rank = useML2 ? Math.floor(k / 2) : (ori === '3-1' ? Math.floor(k / 2) : k);
+                    const sPos = (useML2 ? ml2LoopS : ml1LoopS) - rank * (CAR_LENGTH + MIN_GAP + 0.5);
+                    if (sPos > 1) {
+                        spawnAgent('UTN_IN_DESDE_OESTE_A_ML', {
+                            customRoute: [edgeId, 'ml_inside_to_frontal'],
+                            sOffset: sPos,
+                            initialSpeed: 0.5,
+                            profileType: k < 2 ? 3 : 2,
+                            directPlace: true
+                        });
+                    }
                 }
+
+                // Autos sobre Calle Maestro López desde la Rotonda
+                const lenML = edges.ml_north_from_rot.length;
+                for (let k = 0; k < 9; k++) {
+                    const useML2 = (ori === '3-1' && k % 2 === 1);
+                    const streetId = useML2 ? 'ml_north_from_rot_L2' : 'ml_north_from_rot';
+                    const targetIn = useML2 ? 'ml2_in_from_rot' : 'ml1_in_from_rot';
+                    const rank = ori === '3-1' ? Math.floor(k / 2) : k;
+                    const sPos = (lenML - 1.5) - rank * (CAR_LENGTH + MIN_GAP + 0.55);
+                    if (sPos >= 0.2) {
+                        spawnAgent('UTN_IN_DESDE_OESTE_A_ML', {
+                            customRoute: [streetId, targetIn, 'ml_inside_to_frontal'],
+                            sOffset: sPos,
+                            initialSpeed: 1.0,
+                            directPlace: true
+                        });
+                    }
+                }
+
+                // Auto saliendo de la Rotonda rumbo a Maestro López (provoca el Gridlock real en 2-2!)
+                spawnAgent('UTN_IN_DESDE_OESTE_A_ML', {
+                    customRoute: ['ring_creIn_mlOut', 'ml_north_from_rot', 'ml1_in_from_rot', 'ml_inside_to_frontal'],
+                    sOffset: 1.0,
+                    initialSpeed: 3.5,
+                    directPlace: true
+                });
             }
 
-            // 9 autos llenando los ~65 m de Calle Maestro López hasta la salida misma de la Rotonda chica!
-            const lenML = edges.ml_north_from_rot.length;
-            for (let k = 0; k < 9; k++) {
-                const sPos = (lenML - 1.5) - k * (CAR_LENGTH + MIN_GAP + 0.55);
-                if (sPos >= 0.2) {
-                    const targetIn = (getOrientacion() === '3-1' && k % 2 === 1) ? 'ml2_in_from_rot' : 'ml1_in_from_rot';
-                    spawnAgent('UTN_IN_DESDE_OESTE_A_ML', {
-                        customRoute: ['ml_north_from_rot', targetIn, 'ml_inside_to_frontal'],
-                        sOffset: sPos,
-                        initialSpeed: 1.0,
-                        directPlace: true
-                    });
-                }
-            }
-
-            // 3 autos ya sobre el acceso CR-2 (Av. Cruz Roja)
+            // Autos sobre el acceso CR-2 (Av. Cruz Roja — siempre habilitado como entrada)
             const crLoopS = edges.cr2_in_from_east.stopOffset || 22;
-            for (let k = 0; k < 3; k++) {
+            const cantCR = ori === '1-3' ? 5 : 3;
+            for (let k = 0; k < cantCR; k++) {
                 const sPos = crLoopS - k * (CAR_LENGTH + MIN_GAP + 0.6);
                 if (sPos > 1) {
                     spawnAgent('UTN_IN_DESDE_ESTE_A_CR2', {
@@ -1460,13 +1602,6 @@ export function crearMotorTraficoGTA({
                 }
             }
 
-            // 2 autos entrando ahora mismo al único carril de la Rotonda chica rumbo a Maestro López (provocan el Gridlock real!)
-            spawnAgent('UTN_IN_DESDE_OESTE_A_ML', {
-                customRoute: ['ring_creIn_mlOut', 'ml_north_from_rot', 'ml1_in_from_rot', 'ml_inside_to_frontal'],
-                sOffset: 1.0,
-                initialSpeed: 3.5,
-                directPlace: true
-            });
             spawnAgent('PASANTE_OESTE_A_ESTE', {
                 customRoute: ['ring_crwIn_creOut', 'cre_east_1', 'cre_east_2'],
                 sOffset: 4.0,
@@ -1474,7 +1609,7 @@ export function crearMotorTraficoGTA({
                 directPlace: true
             });
 
-            // Ráfaga continua llegando desde las 3 arterias hacia la Rotonda y Garita CR
+            // Ráfaga continua (construirRuta adapta automáticamente cada ítem según 2-2 / 3-1 / 1-3)
             encolarRafaga([
                 { ruta: 'PASANTE_ESTE_A_OESTE' },
                 { ruta: 'UTN_IN_DESDE_OESTE_A_ML' },
@@ -1482,7 +1617,7 @@ export function crearMotorTraficoGTA({
                 { ruta: 'UTN_IN_DESDE_ESTE_A_CR2' },
                 { ruta: 'PASANTE_OESTE_A_ESTE' },
                 { ruta: 'UTN_IN_DESDE_CR_ESTE_A_ML' },
-                { ruta: 'UTN_OUT_ML' },
+                { ruta: 'UTN_OUT_CR1' },
                 { ruta: 'UTN_IN_DESDE_ESTE_A_CR2' },
                 { ruta: 'PASANTE_NORTE_A_ESTE' },
                 { ruta: 'UTN_IN_DESDE_OESTE_A_ML' }

@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { construirEntornoCampus, uvAMundo, ROTONDA_CRUZ_ROJA_ML } from '../../core/js/entorno.js?v=14';
-import { crearMotorTraficoGTA } from './trafico_gta.js?v=14';
+import { construirEntornoCampus, uvAMundo, ROTONDA_CRUZ_ROJA_ML } from '../../core/js/entorno.js?v=15';
+import { crearMotorTraficoGTA } from './trafico_gta.js?v=15';
 
 // ============================================================================
 // TEMAS VISUALES (Manual de Identidad Visual UTN FRC)
@@ -1169,7 +1169,7 @@ function setOrientation(mode) {
         if (loopsMeshes['ML-1']) loopsMeshes['ML-1'].matLoop.color.setHex(0xef4444);
         if (loopsMeshes['ML-2']) loopsMeshes['ML-2'].matLoop.color.setHex(0xef4444);
         document.getElementById('hud-narrator').textContent =
-            'Modo 1-3 (Egreso): ¡Doble salida en Maestro López! Los vehículos salen de las playas hacia la Rotonda y avenidas.';
+            'Modo 1-3 (Egreso): ¡Doble salida en Maestro López (giro obligatorio a derecha hacia el Norte por cordón central) + salida por Cruz Roja!';
     }
     // Resaltar conos de las 4 cámaras ALPR activas según la orientación actual y atenuar las 4 en standby
     const sentidoActivo = {
