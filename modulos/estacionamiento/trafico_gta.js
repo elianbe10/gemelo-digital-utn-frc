@@ -113,6 +113,8 @@ class LaneEdge {
         this.turnSignal = opts.turnSignal || 0;          // -1 izq, +1 der, 0 recto
         this.queueKey = opts.queueKey || null;           // Para contadores de fila (CR_IN, ML1_IN, etc.)
         this.cars = [];                                  // Ordenados de menor s a mayor s (el último es el líder)
+        this.mergeSiblings = [];                         // Aristas que terminan en el mismo punto (convergencia)
+        this.divergeSiblings = [];                       // Aristas que nacen en el mismo punto (bifurcación)
         this.stopOffset = opts.loopPt ? this.projectPoint(opts.loopPt[0], opts.loopPt[1]) : (opts.stopOffset ?? null);
     }
 
@@ -200,36 +202,23 @@ export function crearMotorTraficoGTA({
         return [RX + Math.cos(a) * R_CARRIL, RZ + Math.sin(a) * R_CARRIL];
     };
 
-    // --- B) AV. CRUZ ROJA OESTE (Lado Av. Vélez Sársfield - 2 carriles chicos por mano) ---
-    // Mano hacia Rotonda (carril derecho/exterior v=4450 y carril izquierdo/interior v=4390)
+    // --- B) AV. CRUZ ROJA OESTE (Lado Av. Vélez Sársfield - UN SOLO carril por sentido) ---
+    // Calzada angosta (v = 4285 a 4435) con cordón chico central en v = 4360.
+    // Mano hacia Rotonda: único carril v = 4398
     addEdge('crw_in', [
-        uv(-3220, 4450),
-        uv(-2680, 4450),
-        uv(-2320, 4445),
+        uv(-3220, 4398),
+        uv(-2680, 4398),
+        uv(-2320, 4398),
         pNode(36.0)
     ], { speedLimit: 11.5, yieldRingEdge: 'ring_crwOut_crwIn', turnSignal: 1 });
 
-    addEdge('crw_in_L2', [
-        uv(-3220, 4390),
-        uv(-2680, 4390),
-        uv(-2320, 4390),
-        pNode(36.0)
-    ], { speedLimit: 11.8, yieldRingEdge: 'ring_crwOut_crwIn', turnSignal: 1 });
-
-    // Mano desde Rotonda hacia Oeste (carril derecho/exterior v=4270 y carril izquierdo/interior v=4330)
+    // Mano desde Rotonda hacia Oeste: único carril v = 4322
     addEdge('crw_out', [
         pNode(74.0),
-        uv(-2320, 4270),
-        uv(-2800, 4270),
-        uv(-3240, 4270)
+        uv(-2320, 4322),
+        uv(-2800, 4322),
+        uv(-3240, 4322)
     ], { speedLimit: 12.2, turnSignal: 1 });
-
-    addEdge('crw_out_L2', [
-        pNode(74.0),
-        uv(-2320, 4330),
-        uv(-2800, 4330),
-        uv(-3240, 4330)
-    ], { speedLimit: 12.5, turnSignal: 1 });
 
     // --- C) AV. CRUZ ROJA ESTE (Frente a UTN / Garita Cruz Roja - 2 carriles chicos por mano) ---
     // Mano hacia Rotonda: carril derecho v=4270 (ingreso UTN CR-2 + pasante) y carril izquierdo v=4330 (pasante)
@@ -241,7 +230,14 @@ export function crearMotorTraficoGTA({
 
     addEdge('cre_west_2', [
         uv(3060, 4270),
-        uv(2620, 4270),
+        uv(2800, 4270),
+        uv(2560, 4270)
+    ], { speedLimit: 11.5, smooth: 0 });
+
+    // Tramo final del carril derecho hasta la rotonda: lo comparten los pasantes y quienes salen por CR-1
+    // (antes CR-1 tenía una arista propia superpuesta a este carril y los autos se pisaban).
+    addEdge('cre_west_3', [
+        uv(2560, 4270),
         uv(1200, 4270),
         uv(-600, 4270),
         uv(-1910, 4270),
@@ -305,10 +301,16 @@ export function crearMotorTraficoGTA({
     addEdge('ml_north_to_end', [
         [118.5, 17.65],
         [96.0, 17.65],
+        [84.0, 17.65]
+    ], { speedLimit: 11.8, smooth: 0 });
+
+    // Tramo Norte compartido con la salida de Garita ML-2 (carril derecho)
+    addEdge('ml_north_west', [
+        [84.0, 17.65],
         [30.0, 17.65],
         [-50.0, 17.65],
         [-114.0, 17.65]
-    ], { speedLimit: 11.8 });
+    ], { speedLimit: 11.8, smooth: 0 });
 
     addEdge('ml_north_from_rot_L2', [
         pNode(200.0),
@@ -321,10 +323,16 @@ export function crearMotorTraficoGTA({
     addEdge('ml_north_to_end_L2', [
         [118.5, 20.15],
         [96.0, 20.15],
+        [84.0, 20.15]
+    ], { speedLimit: 12.2, smooth: 0 });
+
+    // Tramo Norte compartido con la salida de Garita ML-1 (carril izquierdo)
+    addEdge('ml_north_west_L2', [
+        [84.0, 20.15],
         [30.0, 20.15],
         [-50.0, 20.15],
         [-114.0, 20.15]
-    ], { speedLimit: 12.2 });
+    ], { speedLimit: 12.2, smooth: 0 });
 
     // Mano Norte -> Rotonda: carril derecho z=25.15 (pasante) y carril izquierdo z=22.65 (giro UTN + pasante)
     addEdge('ml_south_1', [
@@ -423,21 +431,21 @@ export function crearMotorTraficoGTA({
 
     // Salida de Garita Maestro López: el cordón chico central (z=21.40) impide doblar hacia la Rotonda;
     // TODOS los vehículos doblan únicamente a la derecha (sentido Norte, hacia x=-114) usando los 2 carriles chicos.
+    // Ambas salidas terminan en x = 84 y se incorporan a los tramos ml_north_west / ml_north_west_L2
+    // (antes seguían como aristas propias superpuestas a los carriles de la calle hasta x = -114).
     addEdge('ml2_exit_to_north', [
         [106.5, 11.8],
         [101.0, 17.4],
-        [84.0, 17.65],
-        [30.0, 17.65],
-        [-114.0, 17.65]
-    ], { speedLimit: 10.5, turnSignal: 1 });
+        [92.0, 17.65],
+        [84.0, 17.65]
+    ], { speedLimit: 8.0, turnSignal: 1 });
 
     addEdge('ml1_exit_to_north', [
         [110.5, 11.8],
         [104.5, 19.8],
-        [84.0, 20.15],
-        [30.0, 20.15],
-        [-114.0, 20.15]
-    ], { speedLimit: 10.8, turnSignal: 1 });
+        [92.0, 20.15],
+        [84.0, 20.15]
+    ], { speedLimit: 8.0, turnSignal: 1 });
 
     // --- F) GARITA AV. CRUZ ROJA (CR-2 entrada derecha y CR-1 salida derecha hacia Rotonda, respetando cordón central) ---
     addEdge('cr2_in_from_east', [
@@ -498,14 +506,36 @@ export function crearMotorTraficoGTA({
         uv(2775, 4155)  // Detrás de la vereda frentista antes de incorporarse a Av. Cruz Roja
     ], { speedLimit: 6.6, gateId: 'CR-1', loopPt: uv(2775, 3745), queueKey: 'CR_OUT' });
 
+    // Salida CR-1: giro a derecha que se incorpora al carril derecho de Av. Cruz Roja (cre_west_3) en u = 2560
     addEdge('cr1_exit_to_rot', [
         uv(2775, 4155),
-        uv(2620, 4270),
-        uv(1200, 4270),
-        uv(-600, 4270),
-        uv(-1910, 4270),
-        pNode(216.0)
-    ], { speedLimit: 11.0, yieldRingEdge: 'ring_creOut_creIn', turnSignal: 1 });
+        uv(2755, 4235),
+        uv(2690, 4268),
+        uv(2560, 4270)
+    ], { speedLimit: 8.0, turnSignal: 1 });
+
+    // --- G) CONVERGENCIAS Y BIFURCACIONES ENTRE CARRILES PARALELOS ---
+    // Aristas (fuera del anillo) que terminan en el mismo punto convergen (p. ej. 2 carriles chicos que entran a la
+    // rotonda de 1 solo carril, o la salida de CR-1 que se suma al carril derecho). Las que nacen en el mismo punto
+    // se bifurcan (salida de la rotonda hacia 2 carriles, giro a una garita). Los autos de aristas hermanas no se
+    // ven por el seguimiento de carril, así que se ordenan "en cremallera" con un líder virtual (ver stepFisicaGTA).
+    {
+        const lista = Object.values(edges).filter(e => !e.isRing);
+        const mismoPunto = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]) < 0.6;
+        for (let i = 0; i < lista.length; i++) {
+            for (let j = i + 1; j < lista.length; j++) {
+                const a = lista[i], b = lista[j];
+                if (mismoPunto(a.pts[a.pts.length - 1], b.pts[b.pts.length - 1])) {
+                    a.mergeSiblings.push(b);
+                    b.mergeSiblings.push(a);
+                }
+                if (mismoPunto(a.pts[0], b.pts[0])) {
+                    a.divergeSiblings.push(b);
+                    b.divergeSiblings.push(a);
+                }
+            }
+        }
+    }
 
     // ========================================================================
     // 2. GEOMETRÍA Y MATERIALES COMPARTIDOS DE VEHÍCULOS 3D (4 CARROCERÍAS GTA)
@@ -662,11 +692,12 @@ export function crearMotorTraficoGTA({
     // Generadores de secuencias de aristas (respetan 100% el cordón chico central y la orientación 2-2 / 3-1 / 1-3)
     function construirRuta(tipoRuta) {
         const ori = getOrientacion();
-        const lCRWIn  = edges.crw_in_L2.cars.length <= edges.crw_in.cars.length ? 'crw_in_L2' : 'crw_in';
-        const lCRWOut = edges.crw_out_L2.cars.length <= edges.crw_out.cars.length ? 'crw_out_L2' : 'crw_out';
+        // Av. Cruz Roja Oeste tiene un solo carril por sentido
+        const lCRWIn  = 'crw_in';
+        const lCRWOut = 'crw_out';
         const lCRE1   = edges.cre_east_1_L2.cars.length <= edges.cre_east_1.cars.length ? ['cre_east_1_L2', 'cre_east_2_L2'] : ['cre_east_1', 'cre_east_2'];
-        const lCREW   = edges.cre_west_1_L2.cars.length <= edges.cre_west_1.cars.length ? ['cre_west_1_L2', 'cre_west_2_L2'] : ['cre_west_1', 'cre_west_2'];
-        const lMLN    = edges.ml_north_from_rot_L2.cars.length <= edges.ml_north_from_rot.cars.length ? ['ml_north_from_rot_L2', 'ml_north_to_end_L2'] : ['ml_north_from_rot', 'ml_north_to_end'];
+        const lCREW   = edges.cre_west_1_L2.cars.length <= edges.cre_west_1.cars.length ? ['cre_west_1_L2', 'cre_west_2_L2'] : ['cre_west_1', 'cre_west_2', 'cre_west_3'];
+        const lMLN    = edges.ml_north_from_rot_L2.cars.length <= edges.ml_north_from_rot.cars.length ? ['ml_north_from_rot_L2', 'ml_north_to_end_L2', 'ml_north_west_L2'] : ['ml_north_from_rot', 'ml_north_to_end', 'ml_north_west'];
         const lMLS    = edges.ml_south_1_L2.cars.length <= edges.ml_south_1.cars.length ? ['ml_south_1_L2', 'ml_south_2_L2'] : ['ml_south_1', 'ml_south_2'];
 
         // En Modo 1-3 (ML-1 y ML-2 son AMBAS SALIDAS), prohibido ingresar por Maestro López -> entra por CR-2 (Entrada Única)
@@ -711,7 +742,7 @@ export function crearMotorTraficoGTA({
                 const ml = elegirCarrilEntradaML();
                 const streetEdge = ml === 'ML2' ? 'ml_north_from_rot_L2' : 'ml_north_from_rot';
                 const inEdge = ml === 'ML2' ? 'ml2_in_from_rot' : 'ml1_in_from_rot';
-                return ['cre_west_1', 'cre_west_2', 'ring_creIn_mlOut', streetEdge, inEdge, 'ml_inside_to_frontal'];
+                return ['cre_west_1', 'cre_west_2', 'cre_west_3', 'ring_creIn_mlOut', streetEdge, inEdge, 'ml_inside_to_frontal'];
             }
             case 'UTN_IN_DESDE_NORTE_A_ML': {
                 // Por el cordón chico central, quien baja por Maestro López debe girar en la Rotonda para ingresar a derecha
@@ -749,8 +780,10 @@ export function crearMotorTraficoGTA({
                         ? 'ml1_out_approach'
                         : 'ml2_out_approach';
                 }
-                const exitNorth = laneOut === 'ml1_out_approach' ? 'ml1_exit_to_north' : 'ml2_exit_to_north';
-                return [laneOut, exitNorth];
+                // ML-1 sale al carril izquierdo (z = 20.15) y ML-2 al carril derecho (z = 17.65), sin cruzarse
+                return laneOut === 'ml1_out_approach'
+                    ? [laneOut, 'ml1_exit_to_north', 'ml_north_west_L2']
+                    : [laneOut, 'ml2_exit_to_north', 'ml_north_west'];
             }
             case 'UTN_OUT_CR1': {
                 // Por el cordón central de Av. Cruz Roja, CR-1 SIEMPRE sale a derecha hacia la Rotonda,
@@ -765,7 +798,7 @@ export function crearMotorTraficoGTA({
                 } else {
                     postRot = ['ring_creIn_mlOut', 'ring_mlOut_mlIn', 'ring_mlIn_crwOut', 'ring_crwOut_crwIn', 'ring_crwIn_creOut', ...lCRE1];
                 }
-                return [...orig, 'cr1_exit_to_rot', ...postRot];
+                return [...orig, 'cr1_exit_to_rot', 'cre_west_3', ...postRot];
             }
             default:
                 return [lCRWIn, 'ring_crwIn_creOut', ...lCRE1];
@@ -976,8 +1009,10 @@ export function crearMotorTraficoGTA({
             } else if (modo === '1-3') {
                 // En 1-3 AMBOS carriles de Maestro López son SALIDA: quien venía por la calle sigue derecho hacia el Norte
                 const prevId = ag.route[idxGateIn - 1];
-                const contNorth = prevId === 'ml_north_from_rot_L2' ? 'ml_north_to_end_L2' : 'ml_north_to_end';
-                ag.route = [...ag.route.slice(0, idxGateIn), contNorth];
+                const contNorth = prevId === 'ml_north_from_rot_L2'
+                    ? ['ml_north_to_end_L2', 'ml_north_west_L2']
+                    : ['ml_north_to_end', 'ml_north_west'];
+                ag.route = [...ag.route.slice(0, idxGateIn), ...contNorth];
                 ag.esUTN = false;
                 ag.esIngreso = false;
             }
@@ -995,6 +1030,15 @@ export function crearMotorTraficoGTA({
 
         notificarMetricas();
     }
+
+    // Ramas de entrada agrupadas por el arco del anillo al que ceden el paso
+    const entradasPorArco = {};
+    for (const e of Object.values(edges)) {
+        if (e.yieldRingEdge) (entradasPorArco[e.yieldRingEdge] ||= []).push(e);
+    }
+    // Un auto del anillo cede a uno que ya está entrando solo si le lleva este margen (m) hasta la unión;
+    // si están parejos, el del anillo tiene prioridad y el que entra espera.
+    const MARGEN_UNION_ANILLO = 2.5;
 
     // 7.4 m antes del centro del anillo deja el paragolpes delantero a r ≈ 11.0 m (bien detrás de las líneas de Ceda el Paso!)
     const YIELD_STOP_BACKOFF = 7.4;
@@ -1034,6 +1078,14 @@ export function crearMotorTraficoGTA({
         while (scanArcId && distUp < 17.5) {
             const arc = edges[scanArcId];
             if (!arc) break;
+            // 3) Un auto de OTRA rama que ya cruzó su Ceda el Paso aguas arriba entra al anillo antes que yo:
+            //    si entramos los dos a la vez nos encontramos en la unión y la rotonda chica se traba.
+            if (scanArcId !== edge.yieldRingEdge || distUp === 0) {
+                for (const eIn of entradasPorArco[scanArcId] || []) {
+                    if (eIn === edge || scanArcId === edge.yieldRingEdge) continue;
+                    if (eIn.cars.some(c => (eIn.length - c.s) < 5.6)) return true;
+                }
+            }
             if (arc.cars.length > 0) {
                 const leader = arc.cars[arc.cars.length - 1];
                 const distToConflict = distUp + (arc.length - leader.s);
@@ -1120,6 +1172,72 @@ export function crearMotorTraficoGTA({
         return Math.max(-9.5, Math.min(aMax, acc));
     }
 
+    // Distancia (m) en la que dos carriles que convergen se ordenan en fila india, y tramo inicial de una
+    // bifurcación en el que los dos carriles todavía se pisan.
+    const ZONA_CONVERGENCIA = 30.0;
+    const ZONA_BIFURCACION = 7.0;
+
+    // Un auto parado en la línea de una salida de garita (todavía cediendo el paso) no es líder de nadie:
+    // si lo fuera, el auto de la calle lo esperaría y él esperaría al de la calle (bloqueo mutuo).
+    function esperandoEnSalidaGarita(c) {
+        return GIROS_SECUNDARIOS.has(c.edge.id) && c.s <= 1.8;
+    }
+
+    function liderVirtualHermanos(ag) {
+        const edge = ag.edge;
+        let best = null;
+        const considerar = (gap, v) => {
+            if (!best || gap < best.gap) best = { gap, v };
+        };
+
+        // a) Convergencia: el más cercano al punto de unión va adelante (empate por id, orden total sin ciclos)
+        const rem = edge.length - ag.s;
+        if (edge.mergeSiblings.length > 0 && rem < ZONA_CONVERGENCIA && !esperandoEnSalidaGarita(ag)) {
+            for (const sib of edge.mergeSiblings) {
+                for (const c of sib.cars) {
+                    if (esperandoEnSalidaGarita(c)) continue;
+                    const remC = sib.length - c.s;
+                    if (remC < rem || (remC === rem && c.idNum < ag.idNum)) {
+                        considerar(rem - remC - CAR_LENGTH, c.v);
+                    }
+                }
+            }
+        }
+
+        // b) Bifurcación en mi arista actual: autos del carril hermano que todavía están sobre el tramo común
+        if (ag.s < ZONA_BIFURCACION) {
+            for (const sib of edge.divergeSiblings) {
+                for (const c of sib.cars) {
+                    if (c.s < ZONA_BIFURCACION && (c.s > ag.s || (c.s === ag.s && c.idNum < ag.idNum))) {
+                        considerar(c.s - ag.s - CAR_LENGTH, c.v);
+                    }
+                }
+            }
+        }
+
+        // c) Bifurcación en mi próxima arista: también cuentan los autos recién salidos por el carril hermano
+        const nextE = edges[ag.route[ag.routeIdx + 1]];
+        const distNext = edge.length - ag.s;
+        if (nextE && distNext < 28.0) {
+            for (const sib of nextE.divergeSiblings) {
+                if (sib === edge) continue;
+                for (const c of sib.cars) {
+                    if (c.s < ZONA_BIFURCACION) considerar(distNext + c.s - CAR_LENGTH, c.v);
+                }
+            }
+        }
+        return best;
+    }
+
+    // ¿Está ocupado el arranque de una arista (o de las que nacen en el mismo punto)?
+    function inicioOcupado(nextEdge) {
+        if (nextEdge.cars.length > 0 && nextEdge.cars[0].s < CAR_LENGTH + 1.0) return true;
+        for (const sib of nextEdge.divergeSiblings || []) {
+            if (sib.cars.length > 0 && sib.cars[0].s < CAR_LENGTH + 1.0) return true;
+        }
+        return false;
+    }
+
     function stepFisicaGTA(dt) {
         simTime += dt;
         actualizarBarrerasALPR(dt);
@@ -1161,6 +1279,13 @@ export function crearMotorTraficoGTA({
                 }
             }
 
+            // B1-ter) Cremallera entre carriles hermanos (convergencia / bifurcación)
+            const lv = liderVirtualHermanos(ag);
+            if (lv && lv.gap < minGap) {
+                minGap = lv.gap;
+                leadVel = lv.v;
+            }
+
             // B1-bis) Zipper-merge cooperativo: si soy un arco del anillo y un auto de una rama de entrada YA cruzó la línea de Ceda el Paso (< 5.6 m),
             // desacelero suavemente para dejarlo terminar de incorporarse en vez de trabarnos esquina con esquina!
             if (edge.isRing) {
@@ -1168,7 +1293,9 @@ export function crearMotorTraficoGTA({
                     const entering = agents[j];
                     if (entering.edge.yieldRingEdge === edge.id) {
                         const remEnter = entering.edge.length - entering.s;
-                        if (remEnter < 5.6) {
+                        // Solo cedo si el que entra está más cerca del punto de unión que yo: si yo ya estoy
+                        // encima de la unión, paso yo y él espera (orden único, sin esperas cruzadas).
+                        if (remEnter < 5.6 && (edge.length - ag.s) > remEnter + MARGEN_UNION_ANILLO) {
                             const mergeGap = (edge.length - ag.s) + (2.0 - remEnter) - CAR_LENGTH;
                             if (mergeGap < minGap) {
                                 minGap = Math.max(0.2, mergeGap);
@@ -1186,6 +1313,14 @@ export function crearMotorTraficoGTA({
                 if (other === ag) continue;
                 // Quien ya circula DENTRO del anillo nunca frena por un auto que está esperando en una rama de entrada afuera
                 if (ag.edge.isRing && other.edge.yieldRingEdge && (other.edge.length - other.s) >= 4.2) continue;
+                // Y quien ya cruzó la línea de Ceda el Paso no frena por el auto del anillo que le está cediendo (B1-bis):
+                // si frenaran los dos, la rotonda chica queda trabada para siempre.
+                if (
+                    ag.edge.yieldRingEdge &&
+                    other.edge.id === ag.edge.yieldRingEdge &&
+                    (ag.edge.length - ag.s) < 5.6 &&
+                    (other.edge.length - other.s) > (ag.edge.length - ag.s) + MARGEN_UNION_ANILLO
+                ) continue;
 
                 const dx = other.wx - ag.wx;
                 const dz = other.wz - ag.wz;
@@ -1314,7 +1449,7 @@ export function crearMotorTraficoGTA({
                     paraBorrar.push(ag);
                     break;
                 }
-                if (nextEdge.cars.length > 0 && nextEdge.cars[0].s < CAR_LENGTH + 1.0) {
+                if (inicioOcupado(nextEdge)) {
                     ag.s = ag.edge.length - 0.05;
                     ag.v = 0;
                     ag.braking = true;
@@ -1466,7 +1601,7 @@ export function crearMotorTraficoGTA({
         const detenidosEnMLCalle =
             edges.ml_north_from_rot.cars.filter(c => c.v < 1.2).length +
             edges.ml_north_from_rot_L2.cars.filter(c => c.v < 1.2).length;
-        const detenidosAccesoRot = ['crw_in', 'crw_in_L2', 'cre_west_2', 'cre_west_2_L2', 'ml_south_2', 'ml_south_2_L2']
+        const detenidosAccesoRot = ['crw_in', 'cre_west_3', 'cre_west_2_L2', 'ml_south_2', 'ml_south_2_L2']
             .reduce((acc, id) => acc + edges[id].cars.filter(c => c.v < 0.6 && c.waitTime > 2.0).length, 0);
 
         // Solo marcar COLAPSO / GRIDLOCK cuando de verdad hay autos clavados en el anillo por spillback de Maestro López
