@@ -488,7 +488,7 @@ export function crearMatafuegosPared() {
     grp.add(mSoporte);
 
     // Cilindro rojo extintor (5 kg ABC)
-    const matExtintor = new THREE.MeshStandardMaterial({
+    const matExtintor = new THREE.MeshPhysicalMaterial({
         color: 0xd91616,
         roughness: 0.25,
         metalness: 0.35,
