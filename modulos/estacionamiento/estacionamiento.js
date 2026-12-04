@@ -51,14 +51,14 @@ const scene = new THREE.Scene();
 scene.background = new THREE.Color(temaActual.fondo);
 scene.fog = new THREE.FogExp2(temaActual.fondo, 0.0014);
 
-const renderer = new THREE.WebGLRenderer({ antialias: true });
+const renderer = new THREE.WebGLRenderer({ antialias: true, logarithmicDepthBuffer: true });
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 contenedor.appendChild(renderer.domElement);
 
-const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.5, 1400);
+const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 1.0, 1400);
 camera.position.set(128, 142, 75);
 
 const controls = new OrbitControls(camera, renderer.domElement);
