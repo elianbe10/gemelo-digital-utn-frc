@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { construirEntornoCampus, uvAMundo, ROTONDA_CRUZ_ROJA_ML } from '../../core/js/entorno.js?v=15';
-import { crearMotorTraficoGTA } from './trafico_gta.js?v=15';
+import { construirEntornoCampus, uvAMundo, ROTONDA_CRUZ_ROJA_ML } from '../../core/js/entorno.js?v=16';
+import { crearMotorTraficoGTA } from './trafico_gta.js?v=16';
 
 // ============================================================================
 // TEMAS VISUALES (Manual de Identidad Visual UTN FRC)
@@ -1436,7 +1436,11 @@ setOrientation('2-2');
 let ultTiempo = performance.now();
 function animate(ahora) {
     requestAnimationFrame(animate);
-    const dt = Math.min(0.05, (ahora - ultTiempo) / 1000);
+    // dtReal: tiempo real del frame (tope 0.25 s para no saltar al volver de otra pestaña).
+    // dt: paso acotado a 0.05 s para cámara/animaciones. El tráfico se integra en sub-pasos de dt
+    // para que a FPS bajos (< 20) la simulación no corra más lenta que el reloj real.
+    const dtReal = Math.min(0.25, Math.max(0, (ahora - ultTiempo) / 1000));
+    const dt = Math.min(0.05, dtReal);
     ultTiempo = ahora;
     tiempoSim += dt;
 
@@ -1481,7 +1485,9 @@ function animate(ahora) {
     }
 
     // Actualizar motor de tráfico autónomo estilo GTA (IDM, prioridades en rotonda, barreras y spillback)
-    motorGTA.update(dt);
+    for (let resto = dtReal; resto > 1e-6; resto -= 0.05) {
+        motorGTA.update(Math.min(0.05, resto));
+    }
 
     // Cámara Persecución estilo GTA (Chase Cam en 3ª persona detrás del vehículo seguido)
     if (autoSeguidoGTA) {

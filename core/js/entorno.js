@@ -870,13 +870,16 @@ export function construirEntornoCampus({ entorno, getTemaActual, incluirAutosDec
         };
 
         // Calzada de Av. Cruz Roja Argentina (extendida al Oeste pasando la Rotonda) y vereda norte frentista
-        agregarSuperficieUV([[-3250, 4240], [4550, 4240], [4550, 4480], [-3250, 4480]], mats.calle, 0.015);
+        // Tramo Este (frente a UTN, 2 carriles chicos por mano) desde el borde de la rotonda hacia el Este
+        agregarSuperficieUV([[-2330, 4240], [4550, 4240], [4550, 4480], [-2330, 4480]], mats.calle, 0.015);
+        // Tramo Oeste de la rotonda: calzada angosta de UN solo carril por sentido (v = 4285 a 4435, ~7.1 m)
+        agregarSuperficieUV([[-3250, 4285], [-2300, 4285], [-2300, 4435], [-3250, 4435]], mats.calle, 0.015);
         agregarSuperficieUV([[-1910, 4170], [4550, 4170], [4550, 4240], [-1910, 4240]], mats.vereda, 0.022);
 
         // Cordón chico central divisorio y carriles de Av. Cruz Roja Argentina (2 carriles chicos por mano)
         {
             const tramosCR = [
-                [-3220, -2325], // Tramo Oeste de la rotonda
+                [-3220, -2325], // Tramo Oeste de la rotonda (1 solo carril por sentido)
                 [-1885,  4520]  // Tramo Este de la rotonda (frente a UTN)
             ];
             const rayasCR = [];
@@ -906,8 +909,10 @@ export function construirEntornoCampus({ entorno, getTemaActual, incluirAutosDec
                 mPuntaCR.castShadow = true;
                 entorno.add(mPuntaCR);
 
-                // Discontinuas divisorias de cada mano (v = 4300 y v = 4420), paso ~5.2 m (~110 px)
-                for (const vCarril of [4300, 4420]) {
+                // Discontinuas divisorias de cada mano (v = 4300 y v = 4420), paso ~5.2 m (~110 px).
+                // El tramo Oeste tiene un solo carril por sentido: no lleva líneas divisorias de carril.
+                const esTramoOeste = uA < -2500;
+                for (const vCarril of (esTramoOeste ? [] : [4300, 4420])) {
                     for (let u = uA + 40; u < uB - 40; u += 110) {
                         const p0 = uvAMundo(u, vCarril);
                         const p1 = uvAMundo(u + 46, vCarril);
