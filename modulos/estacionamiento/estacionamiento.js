@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { construirEntornoCampus, uvAMundo, ROTONDA_CRUZ_ROJA_ML } from '../../core/js/entorno.js?v=27';
-import { crearMotorTraficoGTA } from './trafico_gta.js?v=25';
+import { construirEntornoCampus, uvAMundo, ROTONDA_CRUZ_ROJA_ML } from '../../core/js/entorno.js?v=28';
+import { crearMotorTraficoGTA } from './trafico_gta.js?v=26';
 
 // ============================================================================
 // TEMAS VISUALES (Manual de Identidad Visual UTN FRC)
