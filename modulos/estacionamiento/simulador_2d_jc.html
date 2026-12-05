@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Simulador de Filas y Tráfico Masivo UTN FRC · 730 Plazas</title>
+  <title>Simulador de Filas y Tráfico Masivo UTN FRC · 680 Plazas</title>
   <style>
     body {
       margin: 0;
@@ -52,7 +52,7 @@
       <span class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-500 animate-ping"></span>
       <div>
         <h1 class="text-sm font-bold tracking-wide uppercase text-slate-900">UTN FRC · Simulador de Filas en Calle y Flujo Masivo</h1>
-        <p class="text-[11px] text-slate-500">Visualización de colas sobre Av. Cruz Roja y Calle Maestro López · 730 Plazas · Solutia</p>
+        <p class="text-[11px] text-slate-500">Visualización de colas sobre Av. Cruz Roja y Calle Maestro López · 680 Plazas · Solutia</p>
       </div>
     </div>
 
@@ -126,8 +126,8 @@
         <!-- OCCUPANCY & QUEUE COUNTERS ON MAP -->
         <g transform="translate(930, 38)">
           <rect x="0" y="0" width="540" height="82" rx="10" fill="#ffffff" stroke="#0284c7" stroke-width="3" opacity="0.96" />
-          <text x="18" y="27" fill="#475569" font-size="17" font-weight="bold">AFORO EN VIVO (730 PLAZAS)</text>
-          <text id="map-occupancy" x="18" y="53" fill="#059669" font-size="21" font-weight="bold">Libres: 288 · Ocupadas: 442 / 730</text>
+          <text x="18" y="27" fill="#475569" font-size="17" font-weight="bold">AFORO EN VIVO (680 PLAZAS)</text>
+          <text id="map-occupancy" x="18" y="53" fill="#059669" font-size="21" font-weight="bold">Libres: 238 · Ocupadas: 442 / 680</text>
           <text id="map-queue-summary" x="18" y="74" fill="#dc2626" font-size="15" font-weight="bold">En fila calle: 0 autos</text>
         </g>
 
@@ -303,7 +303,7 @@
     let dispatchCount = 0;
     let carIdSeq = 0;
     let occupied = 442;
-    const TOTAL_SPOTS = 730;
+    const TOTAL_SPOTS = 680;
 
     const CAR_LEN = 56;
     const MIN_GAP = 16;

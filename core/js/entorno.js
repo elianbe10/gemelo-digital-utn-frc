@@ -44,6 +44,20 @@ export const ROTONDA_CRUZ_ROJA_ML = {
 };
 
 /**
+ * Desvío lateral (+z, en metros) de la Calle Maestro Marcelo López respecto de su eje
+ * original (z = 16.4 .. 26.4) para que el borde de calzada coincida con la línea de
+ * cordón/vereda del plano (el plano está girado ~0.35° respecto del eje del mundo:
+ * 0.4 m en x=-115 hasta 2.0 m en x=156) y vuelve a 0 en la rotonda (x=190.54).
+ * Debe ser idéntica a dzCalleML() de trafico_gta.js.
+ */
+export function dzCalleML(x) {
+    if (x <= -115) return 0.4;
+    if (x <= 156) return 0.4 + (x + 115) * (1.6 / 271);
+    if (x >= 190.54) return 0;
+    return 2.0 * (190.54 - x) / (190.54 - 156);
+}
+
+/**
  * Convierte una lista de vértices [[u, v], ...] en un THREE.Shape listo para
  * colocarse con rotation.x = -Math.PI / 2 (donde localY = -z_mundo).
  */
@@ -384,42 +398,52 @@ export function construirEntornoCampus({ entorno, getTemaActual, incluirAutosDec
         const wCalleTotal = xMaxCalle - xMinCalle;
         const xCentroCalle = (xMinCalle + xMaxCalle) / 2;
 
-        // Vereda municipal exterior (z = +11.6 m a +16.4 m)
-        const mVeredaExt = new THREE.Mesh(new THREE.PlaneGeometry(wVeredaTotal, 4.8), mats.vereda);
-        mVeredaExt.rotation.x = -Math.PI / 2;
-        mVeredaExt.position.set(xCentroVereda, yS + 0.025, 14.0);
-        mVeredaExt.receiveShadow = true;
-        entorno.add(mVeredaExt);
+        // Franja del suelo entre dos curvas z = zA(x) .. zB(x) (poligonal con quiebres en x = -115, 156 y borde de rotonda)
+        const crearFranjaML = (xs, zA, zB, mat, y) => {
+            const pts = [];
+            xs.forEach(x => pts.push(new THREE.Vector2(x, -zA(x))));
+            [...xs].reverse().forEach(x => pts.push(new THREE.Vector2(x, -zB(x))));
+            if (THREE.ShapeUtils.isClockWise(pts)) pts.reverse();
+            const m = new THREE.Mesh(new THREE.ShapeGeometry(new THREE.Shape(pts)), mat);
+            m.rotation.x = -Math.PI / 2;
+            m.position.y = y;
+            m.receiveShadow = true;
+            entorno.add(m);
+            return m;
+        };
+        // Cordón de hormigón (caja) siguiendo una poligonal z = zf(x)
+        const crearCordonML = (xs, zf, ancho, alto, y) => {
+            for (let i = 0; i < xs.length - 1; i++) {
+                const xa = xs[i], xb = xs[i + 1], za = zf(xa), zb = zf(xb);
+                const largo = Math.hypot(xb - xa, zb - za);
+                const m = new THREE.Mesh(new THREE.BoxGeometry(largo, alto, ancho), mats.cordon);
+                m.position.set((xa + xb) / 2, y, (za + zb) / 2);
+                m.rotation.y = -Math.atan2(zb - za, xb - xa);
+                m.castShadow = true;
+                m.receiveShadow = true;
+                entorno.add(m);
+            }
+        };
+        const xsVereda = [xMinCalle, 156, xMaxVereda];
+        const xsCalle = [xMinCalle, 156, xMaxCalle];
 
-        // Cordón cuneta de hormigón (z = +16.4 m)
-        const mCordonCalle = new THREE.Mesh(new THREE.BoxGeometry(wVeredaTotal, 0.16, 0.22), mats.cordon);
-        mCordonCalle.position.set(xCentroVereda, yS + 0.08, 16.4);
-        entorno.add(mCordonCalle);
+        // Vereda municipal exterior (z = +11.6 m hasta el cordón del plano)
+        crearFranjaML(xsVereda, () => 11.6, x => 16.4 + dzCalleML(x), mats.vereda, yS + 0.025);
 
-        // Calzada asfaltada: Calle Maestro Marcelo López (z = +16.4 m a +26.4 m, ancho 10 m)
-        const mCalle = new THREE.Mesh(new THREE.PlaneGeometry(wCalleTotal, 10.0), mats.calle);
-        mCalle.rotation.x = -Math.PI / 2;
-        mCalle.position.set(xCentroCalle, yS + 0.015, 21.4);
-        mCalle.receiveShadow = true;
-        entorno.add(mCalle);
+        // Cordón cuneta de hormigón (borde de calzada = línea de cordón del plano)
+        crearCordonML(xsVereda, x => 16.4 + dzCalleML(x), 0.22, 0.16, yS + 0.08);
+
+        // Calzada asfaltada: Calle Maestro Marcelo López (ancho 10 m, borde Norte sobre el cordón del plano)
+        crearFranjaML(xsCalle, x => 16.4 + dzCalleML(x), x => 26.4 + dzCalleML(x), mats.calle, yS + 0.015);
 
         // Cordón chico central divisorio de hormigón en Calle Maestro M. López (z = 21.40, frena antes de la rotonda)
         const xFinCordonML = xMaxVereda - 1.2;
-        const largoCordonCentralML = xFinCordonML - (xMinCalle + 1);
-        const xCentroCordonML = (xMinCalle + 1 + xFinCordonML) / 2;
-        const mCordonCentralML = new THREE.Mesh(
-            new THREE.BoxGeometry(largoCordonCentralML, 0.16, 0.34),
-            mats.cordon
-        );
-        mCordonCentralML.position.set(xCentroCordonML, yS + 0.08, 21.40);
-        mCordonCentralML.castShadow = true;
-        mCordonCentralML.receiveShadow = true;
-        entorno.add(mCordonCentralML);
+        crearCordonML([xMinCalle + 1, 156, xFinCordonML], x => 21.40 + dzCalleML(x), 0.34, 0.16, yS + 0.08);
         const mPuntaCordonML = new THREE.Mesh(
             new THREE.CylinderGeometry(0.17, 0.17, 0.16, 12),
             mats.cordon
         );
-        mPuntaCordonML.position.set(xFinCordonML, yS + 0.08, 21.40);
+        mPuntaCordonML.position.set(xFinCordonML, yS + 0.08, 21.40 + dzCalleML(xFinCordonML));
         mPuntaCordonML.castShadow = true;
         entorno.add(mPuntaCordonML);
 
@@ -433,7 +457,7 @@ export function construirEntornoCampus({ entorno, getTemaActual, incluirAutosDec
         let idxRayaML = 0;
         for (const zCarril of [18.9, 23.9]) {
             xsRayas.forEach((x) => {
-                m4Calle.makeTranslation(x, yS + 0.03, zCarril);
+                m4Calle.makeTranslation(x, yS + 0.03, zCarril + dzCalleML(x));
                 instRayas.setMatrixAt(idxRayaML++, m4Calle);
             });
         }
@@ -502,7 +526,7 @@ export function construirEntornoCampus({ entorno, getTemaActual, incluirAutosDec
                 const cab = new THREE.Mesh(geoCab, mats.vidrio);
                 cab.position.set(-0.2, 1.3, 0);
                 g.add(ch, cab);
-                g.position.set(x, yS + 0.02, carrilZ);
+                g.position.set(x, yS + 0.02, carrilZ + dzCalleML(x));
                 if (i % carrilesML.length >= 2) g.rotation.y = Math.PI;
                 entorno.add(g);
             });
@@ -657,10 +681,10 @@ export function construirEntornoCampus({ entorno, getTemaActual, incluirAutosDec
             nombre: 'EDIFICIO ING. SALCEDO',
             subtitulo: 'Contexto Campus UTN FRC',
             polyUV: [
-                [1012, 325],
-                [1252, 490],
-                [1388, 290],
-                [1148, 125]
+                [ 1205,   123],
+                [ 1372,   275],
+                [ 1229,   484],
+                [ 1038,   360]
             ],
             alto: 7.6
         });
@@ -670,10 +694,11 @@ export function construirEntornoCampus({ entorno, getTemaActual, incluirAutosDec
             nombre: 'EDIFICIO DR. GALLARDO',
             subtitulo: 'Contexto Campus UTN FRC',
             polyUV: [
-                [1205,   40],
-                [1485,  235],
-                [1760, -170],
-                [1480, -365]
+                [ 1609,  -496],
+                [ 1912,  -277],
+                [ 1694,    71],
+                [ 1420,    96],
+                [ 1269,   -11]
             ],
             alto: 8.0
         });
@@ -683,10 +708,11 @@ export function construirEntornoCampus({ entorno, getTemaActual, incluirAutosDec
             nombre: 'EDIFICIO MALVINAS',
             subtitulo: 'Contexto Campus UTN FRC',
             polyUV: [
-                [1292,  610],
-                [1495,  312],
-                [2210,  805],
-                [2005, 1105]
+                [ 1493,   314],
+                [ 2039,   614],
+                [ 2403,   927],
+                [ 2206,  1224],
+                [ 1296,   602]
             ],
             alto: 8.6
         });
@@ -696,10 +722,12 @@ export function construirEntornoCampus({ entorno, getTemaActual, incluirAutosDec
             nombre: 'EDIFICIO ING. MADERS',
             subtitulo: 'Contexto Campus UTN FRC',
             polyUV: [
-                [2005, 1105],
-                [2210,  805],
-                [3010, 1365],
-                [2805, 1665]
+                [ 2403,   927],
+                [ 3004,  1361],
+                [ 3095,  1400],
+                [ 3095,  1852],
+                [ 2783,  1640],
+                [ 2206,  1224]
             ],
             alto: 8.2
         });
@@ -729,10 +757,10 @@ export function construirEntornoCampus({ entorno, getTemaActual, incluirAutosDec
             nombre: 'SANITARIOS',
             subtitulo: 'Patio Central',
             polyUV: [
-                [1790, 1580],
-                [1895, 1495],
-                [1980, 1600],
-                [1875, 1685]
+                [ 1909,  1603],
+                [ 2076,  1719],
+                [ 1982,  1876],
+                [ 1809,  1773]
             ],
             alto: 4.1
         });
@@ -742,10 +770,10 @@ export function construirEntornoCampus({ entorno, getTemaActual, incluirAutosDec
             nombre: 'AUDITORIO',
             subtitulo: 'Sector Sur · Central',
             polyUV: [
-                [ 655, 2810],
-                [1235, 2810],
-                [1235, 3230],
-                [ 655, 3230]
+                [  614,  2777],
+                [ 1251,  2777],
+                [ 1251,  3181],
+                [  614,  3181]
             ],
             alto: 8.5
         });
@@ -755,10 +783,10 @@ export function construirEntornoCampus({ entorno, getTemaActual, incluirAutosDec
             nombre: 'EDIFICIO DE LABORATORIOS',
             subtitulo: 'Contexto Campus UTN FRC',
             polyUV: [
-                [2115, 2005],
-                [2595, 2005],
-                [2595, 2750],
-                [2115, 2750]
+                [ 2124,  2028],
+                [ 2543,  2028],
+                [ 2543,  2868],
+                [ 2124,  2868]
             ],
             alto: 8.2
         });
@@ -768,10 +796,10 @@ export function construirEntornoCampus({ entorno, getTemaActual, incluirAutosDec
             nombre: 'EDIFICIO ING. SUELDO',
             subtitulo: 'Sector Este UTN FRC',
             polyUV: [
-                [3055, 1620],
-                [3385, 1620],
-                [3385, 1875],
-                [3055, 1875]
+                [ 3134,  1655],
+                [ 3389,  1655],
+                [ 3389,  1876],
+                [ 3134,  1876]
             ],
             alto: 7.2
         });
@@ -781,10 +809,10 @@ export function construirEntornoCampus({ entorno, getTemaActual, incluirAutosDec
             nombre: 'EDIFICIO ING. SORO',
             subtitulo: 'Sector Este UTN FRC',
             polyUV: [
-                [3055, 1925],
-                [3560, 1925],
-                [3560, 2675],
-                [3055, 2675]
+                [ 3089,  1967],
+                [ 3595,  1967],
+                [ 3595,  2756],
+                [ 3089,  2756]
             ],
             alto: 8.0
         });
@@ -794,10 +822,10 @@ export function construirEntornoCampus({ entorno, getTemaActual, incluirAutosDec
             nombre: 'COMEDOR UNIVERSITARIO',
             subtitulo: 'Sector Sur-Este',
             polyUV: [
-                [3065, 2945],
-                [3560, 2945],
-                [3560, 3440],
-                [3065, 3440]
+                [ 3429,  2953],
+                [ 3589,  2953],
+                [ 3589,  3338],
+                [ 3429,  3338]
             ],
             alto: 5.0
         });
@@ -807,25 +835,71 @@ export function construirEntornoCampus({ entorno, getTemaActual, incluirAutosDec
             nombre: 'SERVICIOS GENERALES',
             subtitulo: 'Sector Sur-Oeste',
             polyUV: [
-                [-550, 3170],
-                [ -20, 3170],
-                [ -20, 3670],
-                [-550, 3670]
+                [ -503,  3244],
+                [  -20,  3244],
+                [  -20,  3727],
+                [ -503,  3727]
             ],
             alto: 5.4
         });
 
-        // 5.14. A.V.E.I.T.
+        // 5.14. A.V.E.I.T. (conjunto completo según plano: cuerpo principal + anexo en diagonal + edificio octogonal)
         crearVolumenEdificio({
             nombre: 'A.V.E.I.T.',
             subtitulo: 'Esquina Cruz Roja y M. López',
             polyUV: [
-                [-1340, 3460],
-                [ -890, 3460],
-                [ -890, 4050],
-                [-1340, 4050]
+                [-1158,  3448],
+                [-1179,  3475],
+                [-1216,  3460],
+                [-1261,  3523],
+                [-1304,  3505],
+                [-1492,  3769],
+                [-1486,  3812],
+                [-1349,  3906],
+                [-1337,  3906],
+                [-1343,  3824],
+                [-1288,  3748],
+                [-1182,  3727],
+                [-1100,  3784],
+                [-1085,  3784],
+                [-1052,  3736],
+                [-1052,  3724],
+                [-1185,  3633],
+                [-1140,  3566],
+                [-1140,  3554],
+                [-1167,  3533],
+                [-1128,  3478],
+                [-1128,  3460]
             ],
             alto: 4.8
+        });
+        crearVolumenEdificio({
+            nombre: '',
+            polyUV: [
+                [-1495,  3818],
+                [-1549,  3894],
+                [-1549,  3906],
+                [-1413,  4003],
+                [-1392,  4006],
+                [-1340,  3930],
+                [-1340,  3915],
+                [-1473,  3821]
+            ],
+            alto: 3.6
+        });
+        crearVolumenEdificio({
+            nombre: '',
+            polyUV: [
+                [-1179,  3745],
+                [-1279,  3760],
+                [-1325,  3824],
+                [-1304,  4039],
+                [-1228,  4091],
+                [-1137,  4079],
+                [-1079,  3997],
+                [-1097,  3803]
+            ],
+            alto: 5.4
         });
 
         // 5.15. GUARDIA Y DASUTEN
@@ -833,10 +907,16 @@ export function construirEntornoCampus({ entorno, getTemaActual, incluirAutosDec
             nombre: 'GUARDIA / DASUTEN',
             subtitulo: 'Acceso Maestro M. López',
             polyUV: [
-                [-830, 2670],
-                [-585, 2670],
-                [-585, 2960],
-                [-830, 2960]
+                [ -830,  2862],
+                [ -727,  2707],
+                [ -609,  2732],
+                [ -609,  2856],
+                [ -563,  2862],
+                [ -563,  2977],
+                [ -606,  2977],
+                [ -606,  3023],
+                [ -703,  3023],
+                [ -830,  2929]
             ],
             alto: 3.6
         });
@@ -846,10 +926,12 @@ export function construirEntornoCampus({ entorno, getTemaActual, incluirAutosDec
             nombre: 'PLANTA PILOTO',
             subtitulo: 'Sector Norte-Este',
             polyUV: [
-                [2885,  110],
-                [3090,  110],
-                [3090, 1070],
-                [2885, 1070]
+                [ 2949,   102],
+                [ 3101,   102],
+                [ 3101,   988],
+                [ 2913,   988],
+                [ 2913,   269],
+                [ 2949,   269]
             ],
             alto: 6.8
         });
@@ -1007,16 +1089,72 @@ export function construirEntornoCampus({ entorno, getTemaActual, incluirAutosDec
         }
 
         // Acceso Real Maestro Marcelo López y Garganta Garita Maestro López (al norte de Servicios Generales, sin pisar edificio)
-        agregarSuperficieUV([[-1150, 2965], [160, 2965], [160, 3155], [-1150, 3155]], mats.calle, 0.016);
-        // Conector Este de Servicios Generales hacia Corredor Principal Sur
-        agregarSuperficieUV([[-10, 3155], [160, 3155], [160, 3630], [-10, 3630]], mats.calle, 0.016);
-        // Explanada Oeste de Servicios Generales hacia Estacionamiento Cubierto de Autos y Motos/Bicis
-        agregarSuperficieUV([[-840, 3155], [-560, 3155], [-560, 3730], [-840, 3730]], mats.calle, 0.016);
+        agregarSuperficieUV([[-1150, 3040], [-400, 3040], [-400, 3230], [-1150, 3230]], mats.calle, 0.016); // hasta la garita; lo demás es calzada_plano
+        // Calzada junto a la garita de Maestro López, silueta del plano (04/12, rehace la tarea 9 del 03/12):
+        // plaza de hormigón al oeste de Servicios Generales (isla ovalada como hueco), calle al norte con el paso de la
+        // guardia, y la curva al este con la isla en media luna (calle interior de bajada y exterior de subida).
+        const calzadaGaritaUV = {
+            p:
+            [[-897,3727], [-830,3727], [-830,3687], [-827,3684], [-542,3684], [-542,3211], [-533,3205], [-290,3205],
+             [-287,3211], [-151,3211], [-148,3205], [-96,3205], [-60,3214], [-23,3232], [16,3269], [46,3320],
+             [46,3332], [52,3347], [52,3584], [71,3602], [71,3608], [423,3608], [423,3484], [332,3487], [307,3481],
+             [289,3472], [256,3444], [241,3423], [228,3393], [228,3332], [216,3332], [201,3323], [189,3308],
+             [186,3287], [195,3269], [213,3256], [225,3256], [213,3208], [207,3196], [171,3193], [153,3171],
+             [153,3144], [162,3129], [125,3096], [80,3071], [52,3062], [28,3062], [19,3056], [-327,3056],
+             [-330,3059], [-409,3059], [-412,3062], [-490,3062], [-494,3065], [-578,3065], [-594,3071], [-721,3071],
+             [-806,3214], [-800,3229], [-800,3347], [-806,3366], [-806,3381], [-812,3399], [-827,3496], [-897,3626]],
+            h: [
+            [[-660,3296], [-636,3305], [-612,3329], [-603,3350], [-603,3490], [-612,3514], [-627,3532], [-651,3548],
+             [-672,3554], [-688,3554], [-715,3545], [-745,3517], [-754,3496], [-754,3454], [-730,3335], [-703,3305],
+             [-676,3296]],
+            [[-93,3120], [-29,3120], [22,3135], [68,3162], [95,3187], [113,3211], [131,3247], [143,3290],
+             [143,3417], [134,3426], [125,3426], [119,3420], [119,3353], [101,3287], [74,3238], [31,3193], [1,3171],
+             [-54,3147], [-93,3144], [-102,3135], [-102,3129]]
+            ]
+        };
+        agregarSuperficieUV(calzadaGaritaUV.p, mats.calle, 0.017, calzadaGaritaUV.h).name = 'calzada_plano';
+        // Banquina del carril ML-1 junto al frente norte de Servicios Generales (el carril de la garita va a ~1 m del borde)
+        agregarSuperficieUV([[-400, 3195], [-96, 3195], [-96, 3226], [-400, 3226]], mats.calle, 0.0165);
+        // Cordón alrededor de las dos islas (ovalada y media luna)
+        {
+            const segs = [];
+            for (const ring of calzadaGaritaUV.h) {
+                for (let i = 0; i < ring.length; i++) {
+                    const a = uvAMundo(ring[i][0], ring[i][1]);
+                    const b = uvAMundo(ring[(i + 1) % ring.length][0], ring[(i + 1) % ring.length][1]);
+                    const largo = Math.hypot(b.x - a.x, b.z - a.z);
+                    if (largo > 0.05) segs.push({ a, b, largo });
+                }
+            }
+            const inst = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), mats.cordon, segs.length);
+            const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), p = new THREE.Vector3(), s = new THREE.Vector3(), ejeY = new THREE.Vector3(0, 1, 0);
+            segs.forEach((sg, i) => {
+                q.setFromAxisAngle(ejeY, -Math.atan2(sg.b.z - sg.a.z, sg.b.x - sg.a.x));
+                p.set((sg.a.x + sg.b.x) / 2, yS + 0.017 + 0.07, (sg.a.z + sg.b.z) / 2);
+                s.set(sg.largo + 0.04, 0.14, 0.15);
+                m4.compose(p, q, s);
+                inst.setMatrixAt(i, m4);
+            });
+            inst.receiveShadow = true;
+            inst.castShadow = true;
+            inst.name = 'cordon_calzada_plano';
+            entorno.add(inst);
+        }
 
         // Corredor vial interno Sur (desde el Este de Servicios Generales hasta Garita Cruz Roja)
         agregarSuperficieUV([[-10, 3460], [3060, 3460], [3060, 3630], [-10, 3630]], mats.calle, 0.016);
         // Corredor vial interno Este (Garita Cruz Roja -> Laboratorios / Soro / Sueldo)
         agregarSuperficieUV([[2600, 1840], [3045, 1840], [3045, 4240], [2600, 4240]], mats.calle, 0.016);
+        // Remate norte del pavimento de hormigón (entre Laboratorios, anexo de Maders y Sueldo), contorno del plano (04/12)
+        agregarSuperficieUV([[2646, 1703], [2576, 1810], [2609, 1849], [2628, 1888], [2631, 2028], [2731, 2028], [2734, 2043],
+            [2970, 2043], [2970, 1885], [3071, 1882], [2773, 1667]], mats.calle, 0.0165).name = 'hormigon_norte';
+        // Franja entre Soro y el Comedor: une la calle de hormigón con el pasillo de la Playa Este (04/12)
+        agregarSuperficieUV([[3030, 2795], [3030, 2935], [3574, 2935], [3571, 2795]], mats.calle, 0.0155).name = 'franja_soro_comedor';
+        // Adoquinado al oeste del anexo de Maders, contorno del plano (04/12)
+        agregarSuperficieUV([[1790, 1391], [1790, 1634], [1869, 1667], [1881, 1646], [1827, 1624], [1827, 1600], [1991, 1576],
+            [2024, 1591], [2024, 1612], [1963, 1634], [2079, 1703], [2130, 1640], [2154, 1640], [2555, 1797], [2594, 1719],
+            [2585, 1709], [2482, 1670], [2476, 1646], [2506, 1588], [2282, 1427], [2264, 1433], [2239, 1473], [2221, 1473],
+            [2133, 1446], [2054, 1446], [1997, 1412], [1997, 1391]], mats.adoquinado, 0.0175).name = 'adoquinado_este';
 
         // Playón Sur / Frontal Cruz Roja y entorno Auditorio/Laboratorios
         agregarSuperficieUV(
@@ -1033,6 +1171,8 @@ export function construirEntornoCampus({ entorno, getTemaActual, incluirAutosDec
         agregarSuperficieUV([[3385, 1375], [4020, 1375], [4020, 1840], [3385, 1840]], mats.calle, 0.012);
         agregarSuperficieUV([[3045, 1840], [4420, 1840], [4420, 1960], [3045, 1960]], mats.calle, 0.014);
         agregarSuperficieUV([[3570, 1375], [4420, 1375], [4420, 4170], [3570, 4170]], mats.calle, 0.012);
+        // Pasillo este (filas VNE12/VNE22): en el plano el asfalto sigue ~6,5 m hasta el muro de la playa (u ≈ 4518).
+        agregarSuperficieUV([[4420, 1380], [4460, 1380], [4495, 1480], [4495, 2730], [4420, 2730]], mats.calle, 0.012);
         agregarSuperficieUV([[3045, 3445], [4420, 3445], [4420, 4170], [3045, 4170]], mats.calle, 0.012);
 
         // Camino conector trasero (entre Edificio Maders/Sueldo y Planta Piloto) + Playa Norte (Malvinas/Gallardo) + Calle Norte de Playa Este
@@ -1051,6 +1191,47 @@ export function construirEntornoCampus({ entorno, getTemaActual, incluirAutosDec
             [2020, -245],
             [1580,  210]
         ], mats.calle, 0.014);
+        // Calle superior de la Playa Este hacia la calle al norte de Maders, por donde la dibuja el plano
+        // (el polígono anterior queda ~4 m al sur). Sigue los carriles de ida/vuelta a la Playa Norte (04/12).
+        agregarSuperficieUV([[2719,874],[2733,924],[2715,949],[2714,966],[2746,1042],[2758,1057],[2927,1175],[3006,1204],
+            [3139,1238],[3212,1286],[3256,1303],[3317,1304],[3454,1282],[3907,1282],[3956,1297],[3995,1278],[4045,1307],
+            [4062,1301],[4072,1286],[4069,1265],[4041,1237],[3980,1196],[3932,1182],[3447,1180],[3274,1201],[3174,1142],
+            [3038,1107],[2968,1081],[2831,983],[2805,920],[2763,859],[2736,855]], mats.calle, 0.0138).name = 'calle_norte_playa_este';
+
+        // Veredas peatonales del plano (senderos blancos entre canteros, frente a Guardia/Dasuten,
+        // Edificio Central y Auditorio). Contorno extraído del plano: región peatonal conexa.
+        const veredasPlanoUV = [
+            { p: [[-715,3059],[-615,3059],[-533,2993],[-515,2968],[-494,2959],[-469,2971],[-42,2956],[-39,2965],[-57,3044],[-36,3044],[-14,2947],[22,2920],[28,2902],[40,2889],[71,2886],[122,2853],[128,2877],[125,2932],[86,3062],[101,3065],[140,2941],[140,2859],[146,2853],[256,2856],[259,2777],[568,2777],[574,3472],[608,3469],[604,3332],[611,3326],[1251,3329],[1254,3472],[1290,3472],[1290,2774],[1566,2771],[1584,2753],[1615,2738],[1654,2744],[1690,2771],[1715,2771],[1715,2680],[1272,2680],[1272,2886],[1254,2893],[1257,3238],[1251,3296],[608,3296],[608,2893],[592,2889],[592,2680],[146,2680],[143,2795],[-42,2923],[-524,2941],[-527,2826],[-227,2447],[-69,2450],[-69,2544],[-75,2550],[-148,2547],[-148,2656],[-72,2656],[-69,2735],[-33,2735],[-36,2644],[-105,2641],[-105,2565],[-36,2562],[-33,2474],[143,2474],[146,2529],[186,2529],[186,1870],[180,1870],[-175,2319],[-178,2331],[-169,2331],[-163,2347],[-181,2362],[-181,2371],[-199,2383],[-196,2392],[-208,2395],[-205,2404],[-221,2407],[-230,2398],[-242,2404],[-563,2814],[-563,2844],[-585,2847],[-585,2859],[-563,2862],[-563,2974],[-621,3023],[-700,3026]],
+              h: [[[398,2723],[395,2738],[331,2738],[325,2732],[316,2738],[310,2732],[322,2714],[325,2720],[371,2720],[380,2711]],[[143,1982],[146,2083],[165,2107],[162,2131],[146,2146],[146,2225],[165,2249],[162,2271],[146,2289],[146,2410],[-193,2413],[-193,2401]]] }
+        ];
+        for (const v of veredasPlanoUV) {
+            agregarSuperficieUV(v.p, mats.vereda, 0.027, v.h).name = 'vereda_plano';
+        }
+
+        // Mini cordón (borde levantado de ~9 cm) en todo el contorno de las veredas, hacia los canteros y calzadas
+        const segsCordonVereda = [];
+        const anillo = (ring) => {
+            for (let i = 0; i < ring.length; i++) {
+                const a = uvAMundo(ring[i][0], ring[i][1]);
+                const b = uvAMundo(ring[(i + 1) % ring.length][0], ring[(i + 1) % ring.length][1]);
+                const largo = Math.hypot(b.x - a.x, b.z - a.z);
+                if (largo < 0.05) continue;
+                segsCordonVereda.push({ a, b, largo });
+            }
+        };
+        for (const v of veredasPlanoUV) { anillo(v.p); v.h.forEach(anillo); }
+        const instCordonVereda = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), mats.cordon, segsCordonVereda.length);
+        const mCV = new THREE.Matrix4(), qCV = new THREE.Quaternion(), pCV = new THREE.Vector3(), sCV = new THREE.Vector3(), yAxisCV = new THREE.Vector3(0, 1, 0);
+        segsCordonVereda.forEach((sg, i) => {
+            qCV.setFromAxisAngle(yAxisCV, -Math.atan2(sg.b.z - sg.a.z, sg.b.x - sg.a.x));
+            pCV.set((sg.a.x + sg.b.x) / 2, yS + 0.027 + 0.045, (sg.a.z + sg.b.z) / 2);
+            sCV.set(sg.largo + 0.04, 0.09, 0.14);
+            mCV.compose(pCV, qCV, sCV);
+            instCordonVereda.setMatrixAt(i, mCV);
+        });
+        instCordonVereda.receiveShadow = true;
+        instCordonVereda.name = 'cordon_vereda_plano';
+        entorno.add(instCordonVereda);
     }
 
     // ------------------------------------------------------------------------

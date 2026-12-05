@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { construirEntornoCampus, uvAMundo, ROTONDA_CRUZ_ROJA_ML } from '../../core/js/entorno.js?v=16';
-import { crearMotorTraficoGTA } from './trafico_gta.js?v=16';
+import { construirEntornoCampus, uvAMundo, ROTONDA_CRUZ_ROJA_ML } from '../../core/js/entorno.js?v=28';
+import { crearMotorTraficoGTA } from './trafico_gta.js?v=26';
 
 // ============================================================================
 // TEMAS VISUALES (Manual de Identidad Visual UTN FRC)
@@ -51,14 +51,14 @@ const scene = new THREE.Scene();
 scene.background = new THREE.Color(temaActual.fondo);
 scene.fog = new THREE.FogExp2(temaActual.fondo, 0.0014);
 
-const renderer = new THREE.WebGLRenderer({ antialias: true });
+const renderer = new THREE.WebGLRenderer({ antialias: true, logarithmicDepthBuffer: true });
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 contenedor.appendChild(renderer.domElement);
 
-const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.5, 1400);
+const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 1.0, 1400);
 camera.position.set(128, 142, 75);
 
 const controls = new OrbitControls(camera, renderer.domElement);
@@ -167,7 +167,9 @@ let mallaCalcoCAD = null;
     const pBL = uvAMundo(uBL, vBL);
     const pBR = uvAMundo(uBR, vBR);
 
-    const yCAD = -0.039;
+    // El calco CAD va 1-4 cm por encima de las capas del piso (veredas -0.032, calles -0.044,
+    // plazas -0.031): a -0.039 quedaba a 1 mm de la vereda y competía en profundidad (z-fighting).
+    const yCAD = -0.012;
     const geoCAD = new THREE.BufferGeometry();
     const vertices = new Float32Array([
         pTL.x, yCAD, pTL.z,
@@ -229,20 +231,22 @@ const matPossettoBorde = new THREE.LineBasicMaterial({ color: temaActual.possett
 }
 
 // ============================================================================
-// CARGA DE DATASET (730 PLAZAS, 2 GARITAS, 4 CARRILES REVERSIBLES, 8 CÁMARAS)
+// CARGA DE DATASET (680 PLAZAS, 2 GARITAS, 4 CARRILES REVERSIBLES, 8 CÁMARAS)
 // ============================================================================
 const dataset = await (await fetch('modulos/estacionamiento/datos/datos_estacionamiento.json?t=' + Date.now())).json();
 const SECTORES = dataset.sectores;
 const PLAZAS = dataset.plazas;
 const GARITAS = dataset.garitas;
 const VIAS = dataset.vias_circulacion;
+// Recorridos de entrada (de frente) y salida (marcha atrás + pasillo) de cada plaza: scripts/caminos_plazas/generar.py
+const CAMINOS_PLAZAS = (await (await fetch('modulos/estacionamiento/datos/caminos_plazas.json?t=' + Date.now())).json()).plazas;
 
 const estadoSectores = {};
 for (const s of SECTORES) {
     estadoSectores[s.id] = {
         ...s,
         plazas: PLAZAS.filter(p => p.sector === s.id),
-        ocupacionPct: 60.5, // ~442 / 730 como en el simulador de JC
+        ocupacionPct: 65.0, // ~442 / 680 como en el simulador de JC
         ocupadasCount: 0
     };
 }
@@ -251,7 +255,7 @@ let mostrarConosCamaras = true;
 let tiempoSim = 0;
 
 // ============================================================================
-// DEMARCACIÓN CAD DE LAS 730 PLAZAS CONTIGUAS (InstancedMesh: 60 FPS)
+// DEMARCACIÓN CAD DE LAS 680 PLAZAS CONTIGUAS (InstancedMesh: 60 FPS)
 // ============================================================================
 const yPavimento = -0.036;
 const grupoEstacionamiento = new THREE.Group();
@@ -273,35 +277,7 @@ const matPlaca = new THREE.MeshBasicMaterial({
 const instPlacas = new THREE.InstancedMesh(geoPlaca, matPlaca, PLAZAS.length);
 instPlacas.renderOrder = 2;
 
-const geoChasis = new THREE.BoxGeometry(1, 0.72, 1);
-const matChasis = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.45, metalness: 0.25 });
-const instAutosChasis = new THREE.InstancedMesh(geoChasis, matChasis, PLAZAS.length);
-instAutosChasis.castShadow = true;
-instAutosChasis.receiveShadow = true;
-
-const geoCabina = new THREE.BoxGeometry(1, 0.54, 1);
-const matCabina = new THREE.MeshStandardMaterial({ color: 0x162032, roughness: 0.22, metalness: 0.55 });
-const instAutosCabina = new THREE.InstancedMesh(geoCabina, matCabina, PLAZAS.length);
-
-const PALETA_AUTOS = [
-    new THREE.Color(0xdbe2ef),
-    new THREE.Color(0x94a3b8),
-    new THREE.Color(0x334155),
-    new THREE.Color(0x2563eb),
-    new THREE.Color(0xdc2626),
-    new THREE.Color(0x0f766e),
-    new THREE.Color(0xeab308)
-];
-
-const ordenLlenadoPorSector = {};
-for (const s of SECTORES) {
-    const lista = estadoSectores[s.id].plazas.map((_, i) => i);
-    for (let i = lista.length - 1; i > 0; i--) {
-        const j = (i * 37 + s.id.length * 13) % (i + 1);
-        [lista[i], lista[j]] = [lista[j], lista[i]];
-    }
-    ordenLlenadoPorSector[s.id] = lista;
-}
+// Los autos estacionados los dibuja y anima el motor de tráfico (flota estacionada con colores reales)
 
 {
     const m4 = new THREE.Matrix4();
@@ -346,13 +322,11 @@ for (const s of SECTORES) {
         m4.compose(pos, q, scl);
         instPlacas.setMatrixAt(idx, m4);
 
-        instAutosChasis.setColorAt(idx, PALETA_AUTOS[(idx * 7 + 3) % PALETA_AUTOS.length]);
     });
 
     instLineas.instanceMatrix.needsUpdate = true;
     instPlacas.instanceMatrix.needsUpdate = true;
-    if (instAutosChasis.instanceColor) instAutosChasis.instanceColor.needsUpdate = true;
-    grupoEstacionamiento.add(instLineas, instPlacas, instAutosChasis, instAutosCabina);
+    grupoEstacionamiento.add(instLineas, instPlacas);
 }
 
 // Tinglados cubiertos (Autos y Motos/Bicis)
@@ -574,18 +548,18 @@ function construirGarita3D(garita, esCruzRoja) {
         }
         : {
             'ML-1': {
-                loopIn: [-450, 3110], loopOut: [-90, 3110],
-                barIn:  [[-360, 3076], [-360, 3138]],
-                barOut: [[-180, 3076], [-180, 3138]],
-                camIn:  { etiqueta: 'C5 · ML-1 IN (Frente)',  uvCam: [-360, 3084], color: '#22c55e' },
-                camOut: { etiqueta: 'C6 · ML-1 OUT (Frente)', uvCam: [-180, 3084], color: '#ef4444' }
+                loopIn: [-398, 3185], loopOut: [-38, 3185],
+                barIn:  [[-308, 3151], [-308, 3213]],
+                barOut: [[-128, 3151], [-128, 3213]],
+                camIn:  { etiqueta: 'C5 · ML-1 IN (Frente)',  uvCam: [-308, 3159], color: '#22c55e' },
+                camOut: { etiqueta: 'C6 · ML-1 OUT (Frente)', uvCam: [-128, 3159], color: '#ef4444' }
             },
             'ML-2': {
-                loopIn: [-450, 3005], loopOut: [-90, 3005],
-                barIn:  [[-360, 3044], [-360, 2982]],
-                barOut: [[-180, 3044], [-180, 2982]],
-                camIn:  { etiqueta: 'C7 · ML-2 IN (Frente)',  uvCam: [-360, 3036], color: '#22c55e' },
-                camOut: { etiqueta: 'C8 · ML-2 OUT (Frente)', uvCam: [-180, 3036], color: '#ef4444' }
+                loopIn: [-398, 3080], loopOut: [-38, 3080],
+                barIn:  [[-308, 3119], [-308, 3057]],
+                barOut: [[-128, 3119], [-128, 3057]],
+                camIn:  { etiqueta: 'C7 · ML-2 IN (Frente)',  uvCam: [-308, 3111], color: '#22c55e' },
+                camOut: { etiqueta: 'C8 · ML-2 OUT (Frente)', uvCam: [-128, 3111], color: '#ef4444' }
             }
         };
 
@@ -688,7 +662,7 @@ construirGarita3D(GARITAS.garita_cruz_roja, true);
 construirGarita3D(GARITAS.garita_maestro_lopez, false);
 
 // ============================================================================
-// ETIQUETAS 3D DINÁMICAS DE LAS 4 PLAYAS (730 PLAZAS)
+// ETIQUETAS 3D DINÁMICAS DE LAS 4 PLAYAS (680 PLAZAS)
 // ============================================================================
 const etiquetasSector = {};
 const centrosSectores = {};
@@ -743,11 +717,11 @@ for (const sector of SECTORES) {
 }
 
 // ============================================================================
-// ESTADO GENERAL Y ACTUALIZACIÓN DE LAS 730 PLAZAS
+// ESTADO GENERAL Y ACTUALIZACIÓN DE LAS 680 PLAZAS
 // ============================================================================
 let currentOrientation = '2-2';
 let occupied = 442;
-const TOTAL_SPOTS = 730;
+const TOTAL_SPOTS = 680;
 let autoSeguidoGTA = null;
 let motorGTA = null;
 let ultMetricasGTA = {
@@ -762,7 +736,7 @@ let ultMetricasGTA = {
 };
 
 // ============================================================================
-// ACTUALIZACIÓN DE LAS 730 PLAZAS Y CONTADORES DE FILA (LÓGICA JC)
+// ACTUALIZACIÓN DE LAS 680 PLAZAS Y CONTADORES DE FILA (LÓGICA JC)
 // ============================================================================
 const COLOR_LIBRE = new THREE.Color(0x22c55e);
 const COLOR_OCUPADA = new THREE.Color(0xef4444);
@@ -777,65 +751,29 @@ let ledState = {
     ml: { l1: '[MAESTRO LOPEZ LISTA]', l2: 'ESPERANDO VEHICULO', color: '#34d399' }
 };
 
+// Estado real de cada plaza (libre / reservada / ocupada / saliendo) que informa el motor de tráfico
+let estadosPlazas = {};
+let ultFirmaSectores = '';
 function actualizarPlazas3D() {
-    const pctGlobal = (occupied / TOTAL_SPOTS) * 100;
-    const ocupadaGlobal = new Uint8Array(PLAZAS.length);
-
-    let offset = 0;
-    for (const s of SECTORES) {
-        const st = estadoSectores[s.id];
-        if (!st.manualOverride) st.ocupacionPct = pctGlobal;
-        const cap = st.plazas.length;
-        const nOcup = Math.max(0, Math.min(cap, Math.round((st.ocupacionPct / 100) * cap)));
-        st.ocupadasCount = nOcup;
-
-        const orden = ordenLlenadoPorSector[s.id];
-        for (let k = 0; k < cap; k++) {
-            const plazaIdx = offset + orden[k];
-            if (k < nOcup) ocupadaGlobal[plazaIdx] = 1;
-        }
-        offset += cap;
-
-        const pctReal = Math.round((nOcup / cap) * 100);
-        etiquetasSector[s.id].actualizar(nOcup, cap, pctReal);
-    }
-
     for (let i = 0; i < PLAZAS.length; i++) {
-        const p = PLAZAS[i];
-        if (ocupadaGlobal[i]) {
-            const esMoto = p.tipo_vehiculo === 'moto';
-            eTmp.set(0, p.rot, 0);
-            qTmp.setFromEuler(eTmp);
-
-            pTmp.set(p.x, esMoto ? 0.25 : 0.34, p.z);
-            sTmp.set(esMoto ? 1.9 : 3.85, esMoto ? 0.65 : 1.0, esMoto ? 0.65 : 1.72);
-            m4Tmp.compose(pTmp, qTmp, sTmp);
-            instAutosChasis.setMatrixAt(i, m4Tmp);
-
-            const dxCab = -0.22 * Math.cos(p.rot);
-            const dzCab = 0.22 * Math.sin(p.rot);
-            pTmp.set(p.x + dxCab, esMoto ? 0.62 : 0.92, p.z + dzCab);
-            sTmp.set(esMoto ? 0.75 : 2.05, esMoto ? 0.65 : 1.0, esMoto ? 0.55 : 1.50);
-            m4Tmp.compose(pTmp, qTmp, sTmp);
-            instAutosCabina.setMatrixAt(i, m4Tmp);
-
-            instPlacas.setColorAt(i, COLOR_OCUPADA);
-        } else {
-            pTmp.set(0, -100, 0);
-            sTmp.set(0.001, 0.001, 0.001);
-            m4Tmp.compose(pTmp, qTmp, sTmp);
-            instAutosChasis.setMatrixAt(i, m4Tmp);
-            instAutosCabina.setMatrixAt(i, m4Tmp);
-
-            instPlacas.setColorAt(i, COLOR_LIBRE);
-        }
+        const est = estadosPlazas[PLAZAS[i].id];
+        instPlacas.setColorAt(i, (est && est !== 'libre') ? COLOR_OCUPADA : COLOR_LIBRE);
     }
-
-    instAutosChasis.instanceMatrix.needsUpdate = true;
-    instAutosCabina.instanceMatrix.needsUpdate = true;
     if (instPlacas.instanceColor) instPlacas.instanceColor.needsUpdate = true;
 
-    renderizarTarjetasSectores();
+    let firma = '';
+    for (const s of SECTORES) {
+        const st = estadoSectores[s.id];
+        const cap = st.plazas.length;
+        const nOcup = Math.min(cap, st.ocupadasCount);
+        st.ocupacionPct = (nOcup / cap) * 100;
+        etiquetasSector[s.id].actualizar(nOcup, cap, Math.round((nOcup / cap) * 100));
+        firma += `${s.id}:${nOcup};`;
+    }
+    if (firma !== ultFirmaSectores) {
+        ultFirmaSectores = firma;
+        renderizarTarjetasSectores();
+    }
 }
 
 function renderizarTarjetasSectores() {
@@ -871,15 +809,17 @@ function renderizarTarjetasSectores() {
         btn.addEventListener('click', () => {
             const id = btn.dataset.toggleSat;
             const st = estadoSectores[id];
-            st.manualOverride = true;
-            st.ocupacionPct = (st.ocupacionPct >= 98) ? 45 : 100;
-            actualizarPlazas3D();
+            motorGTA.ajustarSector(id, (st.ocupacionPct >= 98) ? 45 : 100);
         });
     });
 }
 
-function updateOccupancy(delta) {
-    occupied = Math.max(0, Math.min(TOTAL_SPOTS, occupied + delta));
+// Ocupación real: autos estacionados + los que ya pasaron la barrera rumbo a su plaza + los que salen y todavía
+// no pasaron la barrera de salida (+ motos). La calcula el motor de tráfico.
+function sincronizarOcupacion({ total, porSector, estados }) {
+    occupied = Math.max(0, Math.min(TOTAL_SPOTS, total));
+    for (const s of SECTORES) estadoSectores[s.id].ocupadasCount = porSector[s.id]?.ocupadas ?? 0;
+    if (estados) estadosPlazas = estados;
     const free = TOTAL_SPOTS - occupied;
     document.getElementById('map-occupancy').textContent = `Libres: ${free} · Ocupadas: ${occupied} / ${TOTAL_SPOTS}`;
     actualizarPlazas3D();
@@ -1053,6 +993,9 @@ motorGTA = crearMotorTraficoGTA({
     uvAMundo,
     rotondaCfg: ROTONDA_CRUZ_ROJA_ML,
     getOrientacion: () => currentOrientation,
+    plazas: PLAZAS,
+    caminos: CAMINOS_PLAZAS,
+    onOcupacion: (o) => sincronizarOcupacion(o),
     onDespachoGarita: ({ agent, gateId, esIngreso, ciclo }) => {
         const isCR = gateId.startsWith('CR');
         const node = isCR ? 'cr' : 'ml';
@@ -1093,7 +1036,6 @@ motorGTA = crearMotorTraficoGTA({
             setTicket(agent.plate, 'No Abonado', gateLabel, esIngreso ? 'PENDIENTE TARIFA' : 'PAGADO PUESTO', esIngreso ? '#0369a1' : '#059669', 'Visitante: abona por QR o Puestos de Pago.', 'No Abonado');
         }
 
-        updateOccupancy(esIngreso ? 1 : -1);
     },
     onCambioEstadoColas: (m) => {
         ultMetricasGTA = m;
@@ -1358,7 +1300,7 @@ document.getElementById('btn-tema').addEventListener('click', () => {
     if (typeof window.__colorearEntorno === 'function') window.__colorearEntorno();
 });
 
-// Raycasting sobre las 730 plazas
+// Raycasting sobre las 680 plazas
 const raycaster = new THREE.Raycaster();
 const pointer = new THREE.Vector2();
 let downXY = { x: 0, y: 0 };
@@ -1379,7 +1321,7 @@ renderer.domElement.addEventListener('pointerup', e => {
         }
     }
 
-    // 2) Clic sobre cualquiera de las 730 plazas -> enfoca el sector
+    // 2) Clic sobre cualquiera de las 680 plazas -> enfoca el sector
     const hits = raycaster.intersectObject(instPlacas, false);
     if (hits.length > 0 && hits[0].instanceId !== undefined) {
         const plaza = PLAZAS[hits[0].instanceId];
@@ -1430,7 +1372,7 @@ window.addEventListener('resize', () => {
 // ============================================================================
 // INICIALIZACIÓN Y BUCLE DE ANIMACIÓN (60 FPS)
 // ============================================================================
-updateOccupancy(0);
+sincronizarOcupacion({ ...motorGTA.contarOcupacion(), estados: motorGTA.estadoDePlazas() });
 setOrientation('2-2');
 
 let ultTiempo = performance.now();

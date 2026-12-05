@@ -13,7 +13,7 @@ Plataforma web interactiva desarrollada para la **Universidad Tecnológica Nacio
 - **Motor de Ruteo (Wayfinding A\*):** Cálculo de rutas óptimas entre salas considerando accesibilidad (escaleras y ascensores).
 
 ### 2. Movilidad y Estacionamiento Inteligente (`modulos/estacionamiento/`)
-- **Simulación Vial 2D/3D:** Modelado de accesos, 730 plazas de estacionamiento, 4 carriles reversibles y flujo vehicular (`simulador_2d_jc.html`, `estacionamiento.js`, `trafico_gta.js`).
+- **Simulación Vial 2D/3D:** Modelado de accesos, 680 plazas de estacionamiento, 4 carriles reversibles y flujo vehicular (`simulador_2d_jc.html`, `estacionamiento.js`, `trafico_gta.js`).
 - **Control de Acceso:** Simulación de 8 cámaras **ALPR** sobre loops inductivos, tótems QR y validación con sistema Solutia.
 
 ## 🛠️ Stack Tecnológico
