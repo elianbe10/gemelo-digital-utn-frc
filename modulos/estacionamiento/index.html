@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <base href="../../">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Simulador 3D de Filas y Tráfico Masivo UTN FRC · 730 Plazas · Solutia</title>
+    <title>Simulador 3D de Filas y Tráfico Masivo UTN FRC · 680 Plazas · Solutia</title>
     <script>
         try {
             if (localStorage.getItem('visor-tema') !== 'claro') {
@@ -93,7 +93,7 @@
         .btn-zoom.active { background: #0f172a; color: #fff; border-color: #38bdf8; }
         html:not(.tema-oscuro) .btn-zoom.active { background: #1e293b; color: #fff; }
 
-        /* ---------- HUD Flotante Izquierda (Aforo 730 + Leyenda Perfiles) ---------- */
+        /* ---------- HUD Flotante Izquierda (Aforo 680 + Leyenda Perfiles) ---------- */
         #hud-left {
             pointer-events: auto; width: 312px; max-height: 100%; overflow-y: auto;
             display: flex; flex-direction: column; gap: 7px; padding-right: 2px;
@@ -251,7 +251,7 @@
             <span class="ping-dot"></span>
             <div>
                 <div class="brand-title">UTN FRC · Simulador 3D de Filas en Calle y Flujo Masivo</div>
-                <div class="brand-sub">Colas en Av. Cruz Roja y Calle Maestro López · 730 Plazas · 8 Cámaras ALPR · Solutia</div>
+                <div class="brand-sub">Colas en Av. Cruz Roja y Calle Maestro López · 680 Plazas · 8 Cámaras ALPR · Solutia</div>
             </div>
         </div>
 
@@ -288,14 +288,14 @@
     </div>
 
     <div id="hud-columns">
-    <!-- PANEL IZQUIERDO: AFORO 730 PLAZAS, ESTADO DE CARRILES, LEYENDA Y PLAYAS -->
+    <!-- PANEL IZQUIERDO: AFORO 680 PLAZAS, ESTADO DE CARRILES, LEYENDA Y PLAYAS -->
     <div id="hud-left">
         <div class="card-panel">
             <div class="sec-hdr">
-                <span>Aforo en Vivo (730 Plazas)</span>
+                <span>Aforo en Vivo (680 Plazas)</span>
                 <span class="mono" id="q-badges-top" style="color:#c084fc;">ML: 0 · CR: 0</span>
             </div>
-            <div class="aforo-num mono" id="map-occupancy">Libres: 288 · Ocupadas: 442 / 730</div>
+            <div class="aforo-num mono" id="map-occupancy">Libres: 238 · Ocupadas: 442 / 680</div>
             <div class="fila-num mono" id="map-queue-summary">En fila total: 0 autos (ML: 0 · CR: 0)</div>
 
             <div class="lanes-status-grid">
@@ -329,10 +329,10 @@
                 <button id="btn-zoom-in" class="btn-mini" style="flex:0 0 24px; padding:2px 0; font-size:0.85rem; font-weight:700;" title="Acercar cámara (Tecla +)">+</button>
             </div>
             <div style="display:grid; grid-template-columns:1fr 1fr; gap:5px; margin-bottom:8px;">
-                <button class="btn-mini" data-cam="frontal">🅿️ Frontal (310)</button>
-                <button class="btn-mini" data-cam="este">🅿️ Este Soro (296)</button>
-                <button class="btn-mini" data-cam="norte">🅿️ Norte (64)</button>
-                <button class="btn-mini" data-cam="cubierto">🅿️ Cubierto (60)</button>
+                <button class="btn-mini" data-cam="frontal">🅿️ Frontal (213)</button>
+                <button class="btn-mini" data-cam="este">🅿️ Este Soro (341)</button>
+                <button class="btn-mini" data-cam="norte">🅿️ Norte (74)</button>
+                <button class="btn-mini" data-cam="cubierto">🅿️ Cubierto (52)</button>
                 <button class="btn-mini active" id="btn-toggle-calco">🗺️ Calco CAD: ON</button>
                 <button class="btn-mini active" id="btn-toggle-conos">📹 8 Cám. ALPR: ON</button>
                 <button class="btn-mini active" id="btn-toggle-entorno">🌳 Contexto</button>
@@ -438,6 +438,6 @@
     </div>
     <div id="canvas-container"></div>
 
-    <script type="module" src="modulos/estacionamiento/estacionamiento.js?v=15"></script>
+    <script type="module" src="modulos/estacionamiento/estacionamiento.js?v=32"></script>
 </body>
 </html>
